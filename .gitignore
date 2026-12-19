@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.vercel/
+*.tsbuildinfo
+.vercel
+
+__pycache__/
+*.pyc
+supabase/.temp/

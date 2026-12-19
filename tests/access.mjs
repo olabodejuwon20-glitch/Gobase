@@ -1,0 +1,316 @@
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync, readdirSync } from "node:fs";
+import assert from "node:assert/strict";
+const db = new PGlite();
+const ids = [1, 2, 3].map((i) => "00000000-0000-4000-8000-00000000000" + i);
+await db.exec(`create role anon; create role authenticated; create schema auth;
+create table auth.users(id uuid primary key,email text,email_confirmed_at timestamp);
+insert into auth.users values ${ids.map((id, i) => "('" + id + "','" + i + "@example.org',now())").join(",")};
+create function auth.uid() returns uuid language sql stable as $$ select current_setting('test.uid')::uuid $$;
+grant usage on schema auth to authenticated;`);
+await db.exec(readFileSync("supabase/migrations/001_foundation.sql", "utf8"));
+const login = (i) =>
+  db.exec("set role authenticated;set test.uid='" + ids[i] + "'");
+const rows = async (q) => (await db.query(q)).rows;
+await login(0);
+const w = (
+  await rows("insert into workspaces(name) values('Demo') returning id")
+)[0].id;
+const add =
+  "insert into sites(workspace,name,domain,platform) values ('" +
+  w +
+  "','A','a.test','GoBase')";
+await db.exec(add + ";" + add.replace("a.test", "b.test"));
+const site = (await rows("select id from sites"))[0].id;
+const invite =
+  "insert into access(site,email) values ('" +
+  site +
+  "','1@example.org') returning id";
+const code = (await rows(invite))[0].id;
+const accept = "select accept_invite('" + code + "')";
+await login(2);
+await assert.rejects(rows(accept));
+await login(1);
+assert.equal((await rows("select * from workspaces")).length, 0);
+await rows(accept);
+await assert.rejects(rows(accept));
+assert.deepEqual(await rows("select id from sites"), [{ id: site }]);
+await assert.rejects(rows(add.replace("a.test", "c.test")));
+await assert.rejects(rows(invite.replace("1@", "2@")));
+await login(0);
+await db.exec("delete from access");
+await login(1);
+assert.equal((await rows("select * from sites")).length, 0);
+console.log(
+  "Site isolation, wrong email, replay, insert restrictions and revocation passed",
+);
+assert.equal((await rows("select * from activity_log")).length, 0);
+await login(0);
+assert.equal((await rows("select * from activity_log")).length, 6);
+console.log("Audit log isolation passed");
+const fresh = (await rows(invite))[0].id;
+const redeem = "select accept_invite('" + fresh + "')";
+await db.exec("reset role; update auth.users set email_confirmed_at=null");
+await login(1);
+await assert.rejects(rows(redeem), /Invalid or expired/);
+await db.exec(
+  "reset role; update auth.users set email_confirmed_at=now(); update access set expires=now()-interval '1 hour'",
+);
+await login(1);
+await assert.rejects(rows(redeem), /Invalid or expired/);
+await db.exec("set role anon");
+for (const table of ["workspaces", "sites", "access", "activity_log"]) {
+  await assert.rejects(rows("select * from " + table), /permission denied/);
+}
+await assert.rejects(rows(redeem), /permission denied/);
+console.log(
+  "Unconfirmed email, expired invitation and anonymous access checks passed",
+);
+await db.exec(
+  "reset role; create schema storage;create table storage.buckets(id text,name text, public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(bucket_id text,name text); alter table storage.objects enable row level security;update access set expires=now()+interval '1 hour'",
+);
+for (const file of ["003_modules", "004_summary"])
+  await db.exec(readFileSync("supabase/migrations/" + file + ".sql", "utf8"));
+await login(0);
+const make = (kind, body = "{}", env = "Production", published = true) =>
+  rows(
+    `insert into items(site,env,title,kind,data,published)values('${site}','${env}','Test','${kind}','${body}',${published}) returning id`,
+  );
+const formId = (
+  await make(
+    "form",
+    JSON.stringify({
+      fields: [{ name: "Email", type: "email", required: true }],
+    }),
+  )
+)[0].id;
+await make("entry", '{"slug":"one"}');
+await make("entry", '{"slug":"two"}', "Staging");
+await make("entry", '{"slug":"three"}', "Production", false);
+await db.exec(
+  `insert into items(site,env,title,kind,data)values('${site}','Production','Test','key',jsonb_build_object('scope','entry','hash',encode(sha256('test'::bytea),'hex')))`,
+);
+await db.exec("set role anon");
+await assert.rejects(rows("select * from items"), /permission denied/);
+const submit = (email) =>
+  rows(`select website_request('${formId}','{"Email":"${email}"}')`);
+await assert.rejects(submit("invalid"), /Check field/);
+await submit("hello@example.org");
+const read = "select website_request(token=>'test') as result";
+assert.equal((await rows(read))[0].result.length, 1);
+await login(1);
+await rows(redeem);
+assert.equal((await rows("select * from items")).length, 4);
+await assert.rejects(make("entry"), /row-level security/);
+assert.equal((await rows("delete from items returning id")).length, 0);
+assert.equal((await rows("select * from sites")).length, 1);
+await login(2);
+assert.equal((await rows("select * from items")).length, 0);
+await login(0);
+assert.equal(
+  Number(
+    (
+      await rows(`select replies from site_summary() where site_id='${site}'`)
+    )[0].replies,
+  ),
+  1,
+);
+await db.exec("delete from items where kind='key'");
+await assert.rejects(rows(read), /Invalid credential/);
+console.log(
+  "Module permissions, form validation, scoped reads, dashboard totals and revocation passed",
+);
+await db.exec("reset role");
+await db.exec(readFileSync("supabase/migrations/005_store.sql", "utf8"));
+await login(0);
+await db.exec(`update sites set modules=array['store'] where id='${site}'`);
+const product = (env, published) =>
+  rows(
+    `insert into products(site,env,title,price,sale,currency,variants,published)values('${site}','${env}','Tee',25000,20000,'NGN','[{"sku":"A","stock":3}]',${published}) returning id`,
+  );
+const pid = (await product("Production", true))[0].id;
+await product("Production", false);
+await product("Staging", true);
+await db.exec("set role anon");
+const catalog = async () =>
+  (await rows(`select catalog('${site}') as shop`))[0].shop;
+assert.equal((await catalog()).products.length, 1);
+const order = (qty) =>
+  rows(
+    `select request_order('${site}','${pid}','A',${qty},'Test','qa@example.test','Pickup') as id`,
+  );
+await assert.rejects(order(4));
+const a = (await order(2))[0].id,
+  b = (await order(2))[0].id;
+await assert.rejects(rows("select * from store_orders"));
+await login(1);
+assert.equal((await rows("select * from store_orders")).length, 0);
+assert.equal((await rows("select * from products")).length, 0);
+await login(0);
+assert.equal(
+  Number((await rows("select total from store_orders"))[0].total),
+  40000,
+);
+const advance = (id, status) =>
+  db.exec(`update store_orders set status='${status}' where id='${id}'`);
+await advance(a, "Confirmed");
+await assert.rejects(advance(b, "Confirmed"), /Not enough stock/);
+await advance(a, "Cancelled");
+await advance(b, "Confirmed");
+await advance(b, "Shipped");
+await advance(b, "Completed");
+await assert.rejects(advance(b, "Cancelled"));
+await db.exec(`update sites set modules=array['form'] where id='${site}'`);
+assert.equal(await catalog(), null);
+console.log(
+  "Catalog isolation, totals, fulfillment, stock and cancellation passed",
+);
+await db.exec("reset role");
+await db.exec(readFileSync("supabase/migrations/006_portals.sql", "utf8"));
+await login(0);
+const roles = (role) =>
+  db.exec(`update access set role='${role}' where site='${site}'`);
+await roles("Content editor");
+await login(1);
+await make("entry", '{"slug":"new"}');
+await assert.rejects(make("key"));
+await assert.rejects(make("collection"));
+assert.equal((await rows("select * from products")).length, 0);
+assert.equal(
+  (await rows("update access set role='Client admin' returning id")).length,
+  0,
+);
+await login(0);
+await roles("Client admin");
+const other = (await rows(`select id from sites where id <> '${site}'`))[0].id;
+await login(1);
+assert.equal((await rows("select * from store_orders")).length, 2);
+assert.equal(
+  (await rows("select * from items where kind='submission'")).length,
+  1,
+);
+await product("Production", false);
+await assert.rejects(make("key"));
+await assert.rejects(
+  rows(
+    `insert into items(site,kind,env,title)values('${other}','entry','Production','private')`,
+  ),
+);
+assert.equal(
+  (await rows("update sites set public_content=true returning id")).length,
+  0,
+);
+assert.equal(
+  (await rows("update workspaces set mode='Agency' returning id")).length,
+  0,
+);
+await login(0);
+const feed = async () =>
+  (await rows(`select site_content('${site}') as info`))[0].info;
+assert.equal(await feed(), null);
+await db.exec(
+  `update sites set public_content=true,modules=array['entry'] where id='${site}';delete from access`,
+);
+await db.exec("set role anon");
+assert.equal((await feed()).entries.length, 2);
+await login(1);
+assert.equal((await rows("select * from store_orders")).length, 0);
+await assert.rejects(make("entry"));
+console.log(
+  "Portal roles, isolation, revocation and public content opt-in passed",
+);
+await db.exec("reset role");
+await db.exec(readFileSync("supabase/migrations/007_import.sql", "utf8"));
+const fixture = ["ABC", "DEF"].map((title) => ({
+  title,
+  price: 500,
+  currency: "NGN",
+  published: true,
+  variants: [{ sku: title, stock: 0, untracked: true }],
+  images: [],
+}));
+const runBatch = () =>
+  rows(
+    `select import_catalog('${site}','Production','test','${JSON.stringify(fixture)}') as id`,
+  );
+await login(1);
+await assert.rejects(runBatch());
+await login(0);
+const batch = (await runBatch())[0].id;
+await assert.rejects(runBatch());
+await db.exec("update products set price=501 where title='ABC'");
+assert.equal((await rows(`select undo_import('${batch}') as n`))[0].n, 1);
+await db.exec("reset role");
+const emailMigration = readdirSync("supabase/migrations").find((file) =>
+  file.endsWith("_order_email_notifications.sql"),
+);
+await db.exec(readFileSync("supabase/migrations/" + emailMigration, "utf8"));
+await db.exec(
+  "insert into gobase_private.order_email_worker values (true,encode(sha256(convert_to('test-secret','UTF8')),'hex'))",
+);
+await login(1);
+const enableMail = () =>
+  rows(
+    `insert into store_email_settings(site,owner_enabled,owner_email,customer_enabled) values('${site}',true,'orders@example.test',true)`,
+  );
+await assert.rejects(enableMail());
+await login(0);
+await enableMail();
+await login(1);
+assert.deepEqual(await rows("select * from store_email_settings"), []);
+await db.exec("reset role; set role anon");
+await assert.rejects(rows("select lease_order_emails('wrong',null)"));
+await db.exec("reset role");
+await db.exec(`update sites set modules=array['store'] where id='${site}'`);
+await db.exec("set role anon");
+const receipt = (
+  await rows(
+    `select request_order('${site}',(catalog('${site}')->'products'->0->>'id')::uuid,'ABC',1,'Test','qa@example.test','Pickup') as id`,
+  )
+)[0].id;
+const leaseMail = async () =>
+  (
+    await rows(
+      `select lease_order_emails('test-secret','${receipt}') as messages`,
+    )
+  )[0].messages;
+const emails = await leaseMail();
+assert.deepEqual(emails.map((message) => message.recipient).sort(), [
+  "orders@example.test",
+  "qa@example.test",
+]);
+assert.deepEqual(await leaseMail(), []);
+for (const message of emails)
+  await db.exec(
+    `select finish_order_email('test-secret','${message.id}','${message.lease}',true)`,
+  );
+await db.exec("reset role");
+assert.equal(
+  (
+    await rows(
+      "select count(*)::int as n from gobase_private.order_email_outbox where sent_at is not null",
+    )
+  )[0].n,
+  2,
+);
+console.log(
+  "Per-store email permissions, transactional queue and worker leases passed",
+);
+const shopifyMigration = readdirSync("supabase/migrations").find((file) =>
+  file.endsWith("_shopify_platform.sql"),
+);
+await db.exec(readFileSync("supabase/migrations/" + shopifyMigration, "utf8"));
+await login(0);
+const shopifySite = add.replace("GoBase", "Shopify");
+await assert.rejects(rows(shopifySite.replace("a.test", "example.test")));
+await rows(shopifySite.replace("a.test", "pilot-gobase.myshopify.com"));
+assert.equal(
+  (
+    await rows(
+      "select platform from sites where domain='pilot-gobase.myshopify.com'",
+    )
+  )[0].platform,
+  "Shopify",
+);
+console.log("Shopify site registration and hostname constraint passed");
+await db.close();

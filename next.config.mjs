@@ -1,0 +1,27 @@
+import { PHASE_PRODUCTION_BUILD } from "next/constants.js";
+
+export default function config(phase) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (phase === PHASE_PRODUCTION_BUILD && (process.env.VERCEL || url || key)) {
+    if (
+      !url ||
+      !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) ||
+      !key ||
+      !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)
+    ) {
+      throw new Error(
+        "Hosted builds require a Supabase project URL and sb_publishable_ key. Demo deployment disabled.",
+      );
+    }
+  }
+  return {
+    poweredByHeader: false,
+    async headers() {
+      return ["/gobase.js", "/integrations/bea-luxe.js"].map((source) => ({
+        source,
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      }));
+    },
+  };
+}

@@ -1,0 +1,27 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ p=b.new_page(viewport={'width':1440,'height':1064})
+ p.set_default_timeout(3500)
+ p.on('pageerror',lambda e: print(e))
+ p.goto('http://localhost:3000')
+ p.get_by_text('Workspace overview').wait_for()
+ p.screenshot(path='/tmp/desktop.png')
+ def click(name):p.get_by_role('button',name=name,exact=True).first.click()
+ def submit(name):p.locator('dialog form button').click()
+ click('Filter');click('WordPress')
+ assert p.locator('.row:not(.labels)').count()==2
+ click('Add website');p.get_by_label('Name',exact=True).fill('Blue');p.get_by_label('Domain').fill('blue.test');submit('Add website')
+ p.get_by_text('blue.test').wait_for()
+ p.reload();p.get_by_text('blue.test').wait_for()
+ click('Team');click('Invite teammate');p.get_by_label('Email').fill('test@example.org');submit('Invite teammate')
+ click('Revoke');submit('Revoke access')
+ p.get_by_text('No invitations yet.').wait_for()
+ click('Overview')
+ for width in [1440,1321,1024,901,768,390,360]:
+  p.set_viewport_size({'width':width,'height':844})
+  print(width,p.evaluate('document.documentElement.scrollWidth'),p.locator('.row').last.evaluate('e=>e.scrollWidth-e.clientWidth'))
+  if width==390:p.screenshot(path='/tmp/mobile.png')
+ click('Menu');click('Settings');click('Workspaces');click('Create workspace');p.get_by_label('Name',exact=True).fill('Local test');submit('Create workspace')
+ p.get_by_text('No websites yet.',exact=False).wait_for()
+ print('passed')

@@ -1,0 +1,4 @@
+{
+  "framework": "nextjs",
+  "crons": [{ "path": "/api/jobs/order-email", "schedule": "0 5 * * *" }]
+}
