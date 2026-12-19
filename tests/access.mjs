@@ -458,4 +458,36 @@ await assert.rejects(records("GET", write.token), /Invalid key/);
 console.log(
   "Collections REST CRUD, validation, pagination, scope, revocation, and rate limit passed",
 );
+await db.exec("reset role");
+const formFeedbackMigration = readdirSync("supabase/migrations").find((file) =>
+  file.endsWith("_form_rate_limit_feedback.sql"),
+);
+await db.exec(
+  readFileSync("supabase/migrations/" + formFeedbackMigration, "utf8"),
+);
+await login(0);
+const rateForm = (
+  await make(
+    "form",
+    JSON.stringify({
+      fields: [{ name: "Email", type: "email", required: true }],
+    }),
+  )
+)[0].id;
+await db.exec("set role anon");
+const formSubmit = (payload) =>
+  db.query("select website_request($1,$2) as result", [
+    rateForm,
+    JSON.stringify(payload),
+  ]);
+await assert.rejects(formSubmit({ Email: 123 }), { code: "22023" });
+await assert.rejects(formSubmit({ Email: "bad" }), /Check field/);
+for (let n = 0; n < 15; n++)
+  await formSubmit({ Email: `valid${n}@example.test` });
+await assert.rejects(formSubmit({ Email: "limited@example.test" }), {
+  code: "PT429",
+});
+console.log(
+  "Public form feedback, scalar validation and per-form rate limit passed",
+);
 await db.close();

@@ -53,9 +53,12 @@ async function renderEnquiry(client) {
       const result = await client.submitForm(config.form, Object.fromEntries(new FormData(form)));
       form.remove();
       enquiryStatus.textContent = result.message || "Thanks. Your enquiry was received.";
-    } catch {
+      enquiryStatus.focus();
+    } catch (error) {
       submit.disabled = false;
-      enquiryStatus.textContent = "Could not send your enquiry. Check your answers and try again.";
+      enquiryStatus.textContent = error.status === 429
+        ? "This form received too many enquiries. Please wait a minute and try again."
+        : "Could not send your enquiry. Check your answers and try again.";
     }
   });
   enquiryForm.replaceChildren(form);

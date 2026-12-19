@@ -43,7 +43,11 @@ export default function Form({ params }: { params: Promise<{ id: string }> }) {
               wait(false);
               if (!error) set(null);
               say(
-                error ? "Check your answers or try again later." : data.message,
+                error?.code === "PT429"
+                  ? "This form received too many enquiries. Please wait a minute and try again."
+                  : error
+                    ? "Check your answers or try again later."
+                    : data.message,
               );
             }}
           >

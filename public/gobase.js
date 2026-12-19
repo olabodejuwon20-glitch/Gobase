@@ -221,7 +221,11 @@ async function formRequest(id, answers) {
         }),
   });
   const data = await response.json();
-  if (!response.ok) throw Error(data.error || "Form unavailable.");
+  if (!response.ok) {
+    const error = Error(data.error || "Form unavailable.");
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }
 
@@ -233,6 +237,7 @@ async function mountForm(container, id) {
   const submit = document.createElement("button");
   title.textContent = schema.title;
   status.setAttribute("role", "status");
+  status.tabIndex = -1;
   submit.textContent = "Submit";
   submit.type = "submit";
   form.append(title);
@@ -260,10 +265,13 @@ async function mountForm(container, id) {
       form.remove();
       status.textContent =
         result.message || "Thanks. Your response was received.";
-    } catch {
+      status.focus();
+    } catch (error) {
       submit.disabled = false;
       status.textContent =
-        "Could not send your response. Check your answers and try again.";
+        error.status === 429
+          ? "This form received too many enquiries. Please wait a minute and try again."
+          : "Could not send your response. Check your answers and try again.";
     }
   });
   container.replaceChildren(form, status);

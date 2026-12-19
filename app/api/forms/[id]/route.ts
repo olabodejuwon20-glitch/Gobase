@@ -25,6 +25,17 @@ async function request(id: string, payload?: Record<string, string>) {
     resource: id,
     ...(payload ? { payload } : {}),
   });
+  if (error?.code === "PT429") {
+    return Response.json(
+      {
+        error:
+          "This form received too many enquiries. Please wait a minute and try again.",
+      },
+      { status: 429, headers: { ...headers, "Retry-After": "60" } },
+    );
+  }
+  if (error?.code === "P0002")
+    return response({ error: "Form unavailable." }, 404);
   return error || !data
     ? response(
         {

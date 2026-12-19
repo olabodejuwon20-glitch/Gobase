@@ -116,6 +116,8 @@ export default function Connector({
         setHealth("Access expired");
         checked(new Date());
       } else if (
+        (error instanceof WordPressError &&
+          (error.status === 429 || error.status >= 500)) ||
         error instanceof TypeError ||
         (error instanceof DOMException && error.name === "TimeoutError")
       ) {

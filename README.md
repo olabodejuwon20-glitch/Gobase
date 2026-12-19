@@ -61,3 +61,7 @@ Enable **Collections** and **API keys** for the website. In the intended GoBase 
 | DELETE | `/api/collections/{collection}/records/{record}` | Deletes it and returns 204. |
 
 For POST send `{"title":"Studio consultation","data":{"Duration":"30"},"published":false}` with `Content-Type: application/json`. Field names must match your collection and field values are strings, including numbers and ISO dates. New records default to drafts. Requests require a valid key and are limited to 60 successful operations per key per minute. Errors include a JSON `error` message and an HTTP status. Revoke keys under **API keys**. The existing `GET /api/data` feed remains available for published content.
+
+## Pilot operations
+
+See [pilot readiness and recovery](docs/pilot-release.md) for form and media policy, the isolated restore drill, and public release gates.
