@@ -1,67 +1,105 @@
-# GoBase web
+# GoBase
 
-This repository contains the active Next.js and TypeScript app. Use Node 24 and npm ci, then npm run dev. No environment variables are required for a local demonstration. Demo data is saved to this browser only. Use fictional addresses and reset from Account.
+GoBase is a workspace for managing the content and operations behind multiple websites. A business owner can publish pages, review enquiries, or run a product catalog. A developer can connect an existing frontend through the browser SDK or REST API. An agency can manage several client sites and give each client a separate admin link with access to their own site.
 
-## Supabase staging
+Keep your website on its current host and connect the modules you need. Visitors can read content, submit enquiries, and request orders on your website.
 
-1. Create an isolated Supabase project, enable email/password sign-in and require email confirmation. Apply the SQL files in supabase/migrations in filename order once in a fresh database.
-2. Copy .env.example to .env.local. Set the project URL and publishable key. Never include a service-role key. Both public variables are needed at build time.
-3. Configure the Supabase Auth site URL and allowed redirect URLs for the intended host. Restart Next.js. Create two verified test accounts in separate browser sessions.
-4. Create a workspace and two websites as the owner. Create a viewer invitation for one website and privately share its code. The invited user selects Workspaces → Join website and enters the code within 24 hours. Verify that only the invited website appears. Revoke access in Team. Reload the viewer page to refresh the list. Policies are checked on database requests.
-5. For Vercel, use the repository root. Use the Next.js preset, configure both public variables for the target environment and rebuild. Hosted builds require both variables and an sb_publishable_ key. Local builds without either variable use demo data. Use separate projects for staging and production.
+[Open GoBase](https://gobase-silk.vercel.app/) · [Try the Fieldwork service-business demo](https://fieldwork-garden-demo.vercel.app/)
 
-## Verification
+## What you can use
 
-Run npm test for local PostgreSQL policy and trigger tests with a simulated Supabase auth schema. Run npm run build and npm start. With Playwright Python and /usr/bin/chromium installed, run python tests/ui.py against localhost port 3000 in demo mode.
+| Module | What it does |
+| --- | --- |
+| Content and media | Draft and publish entries, manage private images, and read published content from your frontend. |
+| Forms | Publish forms, embed them on your website, and review submissions in GoBase. |
+| Collections | Define fields and manage structured records from the dashboard or through scoped REST keys. |
+| Store | Import products in bulk, manage inventory, and handle order requests. Per-store notification settings are available. |
+| Team access | Invite someone to a specific website and share its private admin link. |
+| Connectors | Edit WordPress posts and pages through the pilot. The Shopify pilot supports product titles, stock by location, and order notes, with testing so far against a simulated Shopify API. |
 
-## Website modules
+## Get started in the dashboard
 
-Use a Supabase-backed session for website modules. Select Websites, a site, then an environment. Records, content, forms, submissions, media and keys belong to that environment. Site viewers can read unpublished content and private media across environments. Only owners can change data or inspect keys and submissions. Publishing makes a form available at /forms/{id}. Public submissions are validated and limited to 15 per minute per form.
+1. Sign in, create a workspace, and choose the setup that fits you. GoBase offers business owner, developer, and agency options.
+2. Select **Add website**, enter the site's domain, and choose the modules it needs. For a custom frontend, select **GoBase** as its platform. Use the website's **Setup** tab to update its modules later.
+3. Open **Integrations** for the website. Copy the SDK or embed snippet, use the generated prompt with your website builder, or use the documented API. **Test connection** can check the public endpoints or the installed SDK.
+4. In **Production**, publish the content, form, or products you want visitors to see. Open your website and verify the changes.
+5. To hand over management, create an invitation in **Team** or **Integrations → Client access**. Share the website admin link and the one-time code privately. The invitee signs in with the invited email and redeems the code within 24 hours.
 
-Create a key with the desired read scope and store it privately on your server. Request GET /api/data with an Authorization header containing Bearer followed by a space and the key. The response contains up to 100 published entries or records from the chosen environment. An optional id parameter filters by item or parent collection. Keys can be revoked from the website.
+Use **Client admin** for a manager who needs to handle the site's content and operations, **Content editor** for content and media edits, and **Viewer** for read access. The workspace owner controls invitations, API keys, and connector setup.
 
-### WordPress pilot
+### Example workflows
 
-An owner adds a WordPress website by its HTTPS hostname and opens **WordPress** in the Production environment. In WordPress, create a dedicated application password under **Users → Profile** for a user with the right post and page permissions. The host must allow cross-origin REST requests from GoBase, including the Authorization header and GET, POST and DELETE methods.
+- **Business website.** Create a draft in **Content**, publish it, then load it from your frontend. Publish a form in **Forms** and use the on-site form snippet from **Integrations → SDK & API**. Responses appear under **Forms → Submissions**.
+- **Online store.** Go to **Store → Import & export** to preview and import a CSV, JSON, or JavaScript data file. Manage products and quantities from **Products** and **Inventory**. Review requests under **Orders**. Confirming a request deducts stock. Payments are collected separately, and **Mark paid** records the payment in GoBase.
+- **Agency handoff.** Register each client site in your workspace and share a separate admin link and invitation for each one. GoBase applies permissions per website.
+- **Order emails.** In **Store → Order emails**, choose a recipient for store notifications and whether customers receive a confirmation. Live sending requires a verified Resend sender and server-side worker configuration.
 
-**Test connection** verifies the account and displays its editing capabilities. Load posts or pages, review a record, and save its title and content. The connector checks for upstream changes immediately before each save. WordPress applies its own per-record permissions. Check connection refreshes account capabilities. The console shows the last connection check and successful content operation.
+## Connect a frontend
 
-Application passwords stay in the current browser session and clear when leaving the connector or switching websites. **Disconnect** attempts to revoke the specific application password in WordPress. When revocation cannot be verified, GoBase clears its session and prompts the owner to revoke the password in WordPress.
+The browser SDK uses a public website ID. In this example, replace the IDs with the values from the site's Integration Center and add a container with `id="enquiry"` on the page.
 
-Custom frontends can continue to use the GoBase SDK and APIs for content, forms, catalogs and order requests. Native edits on another hosted platform require a connector for that platform and its permissions.
+```js
+import { createClient } from "https://gobase-silk.vercel.app/gobase.js";
 
-## Limits
+const site = createClient("YOUR_WEBSITE_UUID");
 
-Registration does not verify or host a domain. Invitations use manually shared codes. Environments share a Supabase project and site-level membership. The dashboard shows recent activity and last recorded connection results, without background polling. Monitor public form traffic and configure additional abuse controls before broad rollout.
+const entries = await site.content();
+await site.mountForm(document.querySelector("#enquiry"), "YOUR_FORM_UUID");
+```
 
-## Website setup and store
-
-Apply 005_store.sql after the foundation and modules migrations. New sites use the three-step Add website flow. For an existing website, use Setup to change its purpose and module selection. Module selection controls dashboard visibility. It does not revoke existing keys, form URLs or team access. Removing Store disables the public catalog and new requests while retaining products and orders.
-
-Workspace owners and invited site managers with store access can manage the store. Choose Store → Products to upload public photos and add options. Each product has its own SKUs, currency, base price and optional sale price. Photos in the catalog bucket can be accessed by URL even before publication. Do not upload confidential images. Only published Production products appear in GET /api/catalog/{siteId}. No key is needed. The response includes name and products. Each product includes id, title, description, category, currency, price, sale, images, variants (sku, size, color, available) and orderUrl. Use `sale ?? price` for the display amount. For on-site orders use the browser SDK and call `site.openOrder(product.id, selectedSku)` after loading products. For a hosted storefront use /shop/{siteId}. Copy an embed snippet from Store → Connect.
-
-Order requests are for a single SKU and quantity. Confirmation checks and deducts stock within the database transaction. Cancelling a confirmed order restores it. Contact the buyer directly, collect payment externally, and use Mark paid for bookkeeping. Store → Order emails can send new-order alerts and customer confirmations once the deployment has a verified Resend sender. Payment processing, tax and shipping rates are handled separately. Before opening to public traffic, review privacy, spam protection and order retention. Do not use email alone as proof of customer identity.
-
-### Shopify pilot
-
-Register a Shopify website using its permanent `myshopify.com` hostname. In Production, open **Shopify** from the website dashboard as the workspace owner. Install a Shopify app owned by the same organization as the store, and use that app’s client ID and secret. An existing installed app’s Admin API access token also works. Shopify credentials are held in the current connector session. To revoke them, manage the app in Shopify.
-
-Grant `read_products` and `write_products` for listing products and updating titles, `read_inventory` and `write_inventory` for per-location stock, and `read_orders` and `write_orders` for listing orders and editing notes. Shopify controls the available order history and may require additional access for older orders. This pilot does not capture payments, create fulfillments, or change order status.
+Enable public content in **Integrations** to use `site.content()`. Published forms can accept enquiries from a separate domain. For a store, load products with `site.products()` and call `site.openOrder(product.id, selectedSku)` from the Order button to open the form on the current page. The Fieldwork example includes the frontend source and uses public identifiers. [See the example](examples/fieldwork-garden-demo/)
 
 ### Collections REST API
 
-Enable **Collections** and **API keys** for the website. In the intended GoBase environment, create a collection and define its fields. Use **Copy records API URL** on its card. Create a key with either **Read published collection records** or **Read and write collection records**. Use `Authorization: Bearer <key>` from your server and keep it out of browser code. Keys are scoped to the selected website and environment. Write keys can also read drafts.
+Enable **Collections** and **API keys**, create your collection, then use **Copy records API URL** on the collection card. In the same environment, create a **Read published collection records** or **Read and write collection records** key. Send the key from your server in the `Authorization: Bearer <key>` header. Write keys can also read drafts. Both key types are scoped to the website and environment and can be revoked in **API keys**.
 
 | Method | Path | Result |
-|---|---|---|
-| GET | `/api/collections/{collection}/records?limit=20&cursor={cursor}` | Returns `records` and `nextCursor`. Omit the cursor on the first page. Limit is 1–100. |
+| --- | --- | --- |
+| GET | `/api/collections/{collection}/records?limit=20&cursor={cursor}` | Lists records and returns `nextCursor`. Omit the cursor on the first page. Limit is 1–100. |
 | GET | `/api/collections/{collection}/records/{record}` | Reads one record. |
 | POST | `/api/collections/{collection}/records` | Creates and returns a record. |
-| PATCH | `/api/collections/{collection}/records/{record}` | Updates only supplied properties and merges supplied fields into the record's data. |
-| DELETE | `/api/collections/{collection}/records/{record}` | Deletes it and returns 204. |
+| PATCH | `/api/collections/{collection}/records/{record}` | Updates supplied properties and merges supplied fields into the record's data. |
+| DELETE | `/api/collections/{collection}/records/{record}` | Deletes the record and returns HTTP 204. |
 
-For POST send `{"title":"Studio consultation","data":{"Duration":"30"},"published":false}` with `Content-Type: application/json`. Field names must match your collection and field values are strings, including numbers and ISO dates. New records default to drafts. Requests require a valid key and are limited to 60 successful operations per key per minute. Errors include a JSON `error` message and an HTTP status. Revoke keys under **API keys**. The existing `GET /api/data` feed remains available for published content.
+This request creates a draft in a collection with a `Duration` field.
 
-## Pilot operations
+```bash
+curl --request POST "$GOBASE_URL/api/collections/$COLLECTION_ID/records" \
+  --header "Authorization: Bearer $GOBASE_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{"title":"Studio consultation","data":{"Duration":"30"},"published":false}'
+```
 
-See [pilot readiness and recovery](docs/pilot-release.md) for form and media policy, the isolated restore drill, and public release gates.
+Field names must match the collection schema, and field values are strings, including numbers and ISO dates. New records default to drafts. The Collections API allows 60 successful operations per key per minute. `GET /api/data` remains available for published entries and records and returns up to 100 items. Use its optional `id` query parameter to filter by item or collection. Keep private keys out of frontend code.
+
+### Connect a hosted platform
+
+- **WordPress.** Register the site's HTTPS hostname and open **WordPress** in **Production**. Create an application password under **Users → Profile** in WordPress, use it in **Test connection**, and load posts or pages to edit. The WordPress host must permit cross-origin REST requests from GoBase, including the Authorization header and GET, POST, and DELETE. **Disconnect** clears the session and attempts to revoke that application password.
+- **Shopify.** Register the permanent `myshopify.com` domain and open **Shopify** in **Production**. Connect with an installed app's client credentials or Admin API token. Grant the product, inventory, and order scopes required for the actions you intend to use. This pilot supports title edits, stock updates, and order notes. Live verification with a Shopify development store is pending.
+
+## Run locally
+
+GoBase uses **Node.js 24**, **Next.js**, **TypeScript**, and **Supabase**. The hosted app runs on **Vercel**.
+
+```bash
+git clone https://github.com/olabodejuwon20-glitch/Gobase.git
+cd Gobase
+npm ci
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). With no Supabase environment variables, GoBase opens in demo mode and saves changes to that browser.
+
+### Use a real database
+
+1. Create a Supabase project for development and apply the SQL files in [`supabase/migrations`](supabase/migrations/) in filename order on a fresh database.
+2. Copy `.env.example` to `.env.local`. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to your project's URL and publishable key.
+3. Enable email/password authentication and configure Supabase Auth's site URL and allowed redirect URLs for the hosts you use. Restart the app and test with separate owner and invitee accounts.
+4. For Vercel, use the repository root and the Next.js preset. Set both Supabase variables before building. Use separate Supabase projects for pre-production and production deployments.
+
+```bash
+npm test
+npm run build
+```
+
+The tests cover database policies and feature behavior, including collections, team access, and form limits. See the [pilot readiness runbook](docs/pilot-release.md) for private media policy, deployment checks, and the backup and restore procedure.
