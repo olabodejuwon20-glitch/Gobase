@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Fieldwork is a garden design studio demo, with services and enquiries powered by GoBase.">
+  <title>Fieldwork Garden Studio</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="studio.js"></script>
+</head>
+<body>
+  <header class="wrap masthead">
+    <a class="brand" href="#" aria-label="Fieldwork Garden Studio home">Fieldwork<span>Garden studio</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#services">Services</a>
+      <a class="nav-contact" href="#enquire">Start a project <span aria-hidden="true">→</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="wrap hero" aria-labelledby="intro">
+      <div class="hero-copy">
+        <p class="eyebrow">Landscape &amp; garden design</p>
+        <h1 id="intro">A garden to <em>grow with.</em></h1>
+        <p class="intro">Thoughtful outdoor spaces for everyday life, from small city courtyards to gardens with room to roam.</p>
+        <a class="button" href="#services">Explore services <span aria-hidden="true">↓</span></a>
+      </div>
+      <img class="hero-image" src="garden.jpg" alt="Terracotta path between flowering hedges in a landscaped garden" width="1600" height="900" fetchpriority="high">
+    </section>
+    <section class="services-section" id="services" aria-labelledby="services-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="services-title">How we can help</h2>
+          <p>Advice, planting and full garden design.</p>
+        </div>
+        <p id="service-status" role="status">Loading services…</p>
+        <div id="service-list" class="grid"></div>
+      </div>
+    </section>
+    <section class="wrap enquiry" id="enquire" aria-labelledby="enquiry-title">
+      <div>
+        <h2 id="enquiry-title">Tell us about your garden.</h2>
+        <p>This is a demo. Use fictional details to try the enquiry form.</p>
+        <img src="planting.jpg" width="1600" height="1067" loading="lazy" alt="Garden tools and a planter on a potting bench">
+      </div>
+      <div>
+        <div id="enquiry-form"></div>
+        <p id="enquiry-status" role="status">Loading enquiry form…</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#">Fieldwork<span>Garden studio</span></a>
+    <small>Service-business demo powered by GoBase</small>
+  </footer>
+</body>
+</html>

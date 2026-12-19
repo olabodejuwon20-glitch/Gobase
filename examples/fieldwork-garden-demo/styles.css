@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
+
+:root {
+  color-scheme: light;
+  --paper: #f9f7ef;
+  --ink: #263329;
+  --muted: #505e4e;
+  --forest: #234331;
+  --sage: #e8ece2;
+  --line: #c8cebf;
+  font-family: "DM Sans", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; }
+img { display: block; max-width: 100%; object-fit: cover; }
+.wrap { width: min(1200px, 100% - 72px); margin-inline: auto; }
+.masthead, footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; }
+.masthead { border-bottom: 1px solid var(--line); }
+.brand { font: 2.05rem/.86 "Instrument Serif", Georgia, serif; text-decoration: none; }
+.brand span, .eyebrow { display: block; font: 700 .68rem/1.4 "DM Sans", sans-serif; text-transform: uppercase; letter-spacing: .16em; }
+.brand span { margin-top: 7px; }
+nav { display: flex; align-items: center; gap: 28px; }
+nav a { font-weight: 600; text-decoration: none; }
+.nav-contact { border: 1px solid var(--line); border-radius: 40px; padding: 11px 15px; }
+.nav-contact span, .button span { margin-left: 8px; }
+.hero { display: grid; grid-template-columns: .9fr 1fr; align-items: center; gap: 7%; padding: 58px 0 70px; }
+.hero h1, h2, h3 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
+.hero h1 { font-size: clamp(4rem, 8.8vw, 8.1rem); letter-spacing: -.045em; line-height: .85; margin: 20px 0 24px; }
+.hero h1 em { display: block; color: #475d40; }
+.hero-image { width: 100%; height: clamp(300px, 41vw, 545px); border-radius: 46% 46% 3px 3px / 33% 33% 3px 3px; }
+.intro, .enquiry p, .section-heading p, .service p { color: var(--muted); line-height: 1.65; }
+.intro { max-width: 340px; font-size: 1.07rem; margin-bottom: 23px; }
+.button, button { display: inline-block; border: 0; border-radius: 40px; padding: 12px 20px; background: var(--forest); color: white; font: 600 .94rem "DM Sans", Arial, sans-serif; text-decoration: none; cursor: pointer; }
+button:disabled { opacity: .65; cursor: wait; }
+:focus-visible { outline: 3px solid #a16752; outline-offset: 4px; }
+.services-section { background: var(--sage); padding: 55px 0 62px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+h2 { margin: 0; font-size: clamp(2.7rem, 5vw, 4.7rem); line-height: .92; }
+.section-heading p { margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.service { padding: 25px; border-radius: 5px; background: var(--paper); }
+.service h3 { margin: 0 0 12px; font-size: 2.1rem; line-height: 1.05; }
+.service p { margin: 0; white-space: pre-line; }
+.enquiry { display: grid; grid-template-columns: 1fr 1fr; gap: 9%; padding: 70px 0; }
+.enquiry img { height: 160px; width: 100%; object-position: 50% 55%; margin-top: 22px; border-radius: 4px; }
+form { display: grid; gap: 15px; }
+form label { display: grid; gap: 6px; font-weight: 600; }
+input, textarea { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 5px; background: #fffdf8; color: var(--ink); font: inherit; }
+textarea { resize: vertical; }
+form button { justify-self: start; }
+[hidden], #service-status:empty, #enquiry-status:empty { display: none; }
+footer { border-top: 1px solid var(--line); }
+footer small { color: var(--muted); text-align: right; }
+@media (max-width: 740px) {
+  .wrap { width: calc(100% - 36px); }
+  .masthead { padding: 17px 0; }
+  nav { gap: 12px; font-size: .82rem; }
+  .nav-contact { padding: 8px 10px; }
+  .hero { grid-template-columns: 1fr; gap: 30px; padding: 38px 0 44px; }
+  .hero-image { height: 300px; }
+  .services-section { padding: 42px 0; }
+  .section-heading { display: block; }
+  .section-heading p { margin-top: 10px; }
+  .grid, .enquiry { grid-template-columns: 1fr; }
+  .enquiry { padding: 45px 0; gap: 23px; }
+}
+@media (max-width: 380px) { nav > a:first-child { display: none; } }
