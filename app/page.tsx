@@ -360,9 +360,12 @@ export default function Home() {
     };
   }, []);
   useEffect(() => {
-    if (modal) dialog.current?.showModal();
-    else dialog.current?.close();
-  }, [modal]);
+    const element = dialog.current;
+    if (!ready || !element) return;
+    // Recovery can set the modal before the initial session refresh mounts the dialog.
+    if (modal && !element.open) element.showModal();
+    else if (!modal && element.open) element.close();
+  }, [modal, ready]);
   const [visit, revisit] = useState(0);
   useEffect(() => {
     if (!uid || !data.workspaces.length) return;

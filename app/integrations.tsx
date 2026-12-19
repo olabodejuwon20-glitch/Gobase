@@ -301,6 +301,13 @@ export default function Integrations({
                 }
                 label="Copy server example"
               />
+              {has("collection") && (
+                <p>
+                  To manage records over REST, copy the records API URL from a
+                  collection and use a key with collection write access. This
+                  key can also read drafts in its own environment.
+                </p>
+              )}
               <button onClick={keys}>Manage keys</button>
             </>
           )}

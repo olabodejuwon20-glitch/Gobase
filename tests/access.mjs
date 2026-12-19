@@ -313,4 +313,149 @@ assert.equal(
   "Shopify",
 );
 console.log("Shopify site registration and hostname constraint passed");
+await db.exec("reset role");
+const collectionsMigration = readdirSync("supabase/migrations").find((file) =>
+  file.endsWith("_collections_rest.sql"),
+);
+await db.exec(
+  readFileSync("supabase/migrations/" + collectionsMigration, "utf8"),
+);
+await login(0);
+await db.exec(
+  `update sites set modules=array['collection'] where id='${site}'`,
+);
+const schema = JSON.stringify({
+  fields: [
+    { name: "Email", type: "email", required: true },
+    { name: "Hours", type: "number", required: false },
+  ],
+});
+const col = (await make("collection", schema))[0].id;
+const staging = (await make("collection", schema, "Staging"))[0].id;
+const otherSite = (
+  await rows(`select id from sites where workspace='${w}' and domain='b.test'`)
+)[0].id;
+await db.exec(
+  `update sites set modules=array['collection'] where id='${otherSite}'`,
+);
+const otherCollection = (
+  await rows(
+    `insert into items(site,env,kind,title,data) values('${otherSite}','Production','collection','Other','${schema}') returning id`,
+  )
+)[0].id;
+const credential = async (scope, char) => {
+  const token = "gb_" + char.repeat(64);
+  const [{ id }] = await rows(
+    `insert into items(site,env,kind,title,data) values('${site}','Production','key','REST key',jsonb_build_object('scope','${scope}','hash',encode(sha256(convert_to('${token}','UTF8')),'hex'))) returning id`,
+  );
+  return { token, id };
+};
+const write = await credential("record_write", "a");
+const reader = await credential("record", "b");
+await db.exec("set role anon");
+async function records(
+  method,
+  key = write.token,
+  collection = col,
+  id = null,
+  payload = null,
+  cursor = null,
+  limit = 20,
+) {
+  return (
+    await db.query(
+      "select collection_records($1,$2,$3,$4,$5,$6,$7) as result",
+      [
+        key,
+        collection,
+        id,
+        method,
+        payload === null ? null : JSON.stringify(payload),
+        cursor,
+        limit,
+      ],
+    )
+  ).rows[0].result;
+}
+await assert.rejects(records("GET", "gb_" + "f".repeat(64)), /Invalid key/);
+await assert.rejects(
+  records("POST", reader.token, col, null, { title: "Blocked", data: {} }),
+  /Key scope denied/,
+);
+await assert.rejects(
+  records("GET", write.token, staging),
+  /Collection not found/,
+);
+await assert.rejects(
+  records("GET", write.token, otherCollection),
+  /Collection not found/,
+);
+await assert.rejects(
+  records("POST", write.token, col, null, {
+    title: "Invalid",
+    data: { Email: "bad" },
+  }),
+  /Check field/,
+);
+const draft = await records("POST", write.token, col, null, {
+  title: "Draft",
+  data: { Email: "demo@example.org", Hours: "2" },
+});
+assert.equal(draft.published, false);
+assert.deepEqual((await records("GET", reader.token)).records, []);
+await assert.rejects(
+  records("GET", reader.token, col, draft.id),
+  /Record not found/,
+);
+const updated = await records("PATCH", write.token, col, draft.id, {
+  data: { Hours: "3" },
+  published: true,
+});
+assert.deepEqual(updated.data, { Email: "demo@example.org", Hours: "3" });
+assert.equal(
+  (await records("GET", reader.token, col, draft.id)).published,
+  true,
+);
+const second = await records("POST", write.token, col, null, {
+  title: "Second",
+  data: { Email: "two@example.org" },
+  published: true,
+});
+const page = await records("GET", reader.token, col, null, null, null, 1);
+assert.equal(page.records.length, 1);
+assert.ok(page.nextCursor);
+const following = await records(
+  "GET",
+  reader.token,
+  col,
+  null,
+  null,
+  page.nextCursor,
+  1,
+);
+assert.equal(following.records.length, 1);
+assert.notEqual(following.records[0].id, page.records[0].id);
+assert.equal(following.nextCursor, null);
+await assert.rejects(
+  records("DELETE", reader.token, col, second.id),
+  /Key scope denied/,
+);
+await records("DELETE", write.token, col, second.id);
+await assert.rejects(
+  records("GET", write.token, col, second.id),
+  /Record not found/,
+);
+await db.exec("reset role");
+await db.exec(
+  `update gobase_private.collection_api_budget set requests=60 where key_id='${reader.id}'`,
+);
+await db.exec("set role anon");
+await assert.rejects(records("GET", reader.token), /Rate limit reached/);
+await login(0);
+await db.exec(`delete from items where id='${write.id}'`);
+await db.exec("set role anon");
+await assert.rejects(records("GET", write.token), /Invalid key/);
+console.log(
+  "Collections REST CRUD, validation, pagination, scope, revocation, and rate limit passed",
+);
 await db.close();

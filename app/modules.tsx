@@ -1,3 +1,4 @@
+import { CopyText } from "./roles";
 import { useState, useEffect } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -659,10 +660,15 @@ export default function Modules({
             )}
             {kind === "key" && (
               <label>
-                Read-only scope
+                API key permissions
                 <select name="scope">
                   <option value="entry">Published entries</option>
-                  <option value="record">Published records</option>
+                  <option value="record">
+                    Read published collection records
+                  </option>
+                  <option value="record_write">
+                    Read and write collection records
+                  </option>
                 </select>
               </label>
             )}
@@ -710,7 +716,7 @@ export default function Modules({
           </div>
           {kind === "key" && (
             <p>
-              Server use only · Latest 100 published items
+              Server use only · Scoped to this website and environment
               <code>
                 curl -H "Authorization: Bearer $GOBASE_KEY" {location.origin}
                 /api/data
@@ -795,6 +801,14 @@ export default function Modules({
                   >
                     View
                   </button>
+                )}
+                {kind === "collection" && owner && (
+                  <CopyText
+                    text={
+                      location.origin + "/api/collections/" + r.id + "/records"
+                    }
+                    label="Copy records API URL"
+                  />
                 )}
                 {(kind === "collection" ||
                   (kind === "form" && (owner || admin))) && (

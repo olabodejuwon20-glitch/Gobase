@@ -47,3 +47,17 @@ Order requests are for a single SKU and quantity. Confirmation checks and deduct
 Register a Shopify website using its permanent `myshopify.com` hostname. In Production, open **Shopify** from the website dashboard as the workspace owner. Install a Shopify app owned by the same organization as the store, and use that app’s client ID and secret. An existing installed app’s Admin API access token also works. Shopify credentials are held in the current connector session. To revoke them, manage the app in Shopify.
 
 Grant `read_products` and `write_products` for listing products and updating titles, `read_inventory` and `write_inventory` for per-location stock, and `read_orders` and `write_orders` for listing orders and editing notes. Shopify controls the available order history and may require additional access for older orders. This pilot does not capture payments, create fulfillments, or change order status.
+
+### Collections REST API
+
+Enable **Collections** and **API keys** for the website. In the intended GoBase environment, create a collection and define its fields. Use **Copy records API URL** on its card. Create a key with either **Read published collection records** or **Read and write collection records**. Use `Authorization: Bearer <key>` from your server and keep it out of browser code. Keys are scoped to the selected website and environment. Write keys can also read drafts.
+
+| Method | Path | Result |
+|---|---|---|
+| GET | `/api/collections/{collection}/records?limit=20&cursor={cursor}` | Returns `records` and `nextCursor`. Omit the cursor on the first page. Limit is 1–100. |
+| GET | `/api/collections/{collection}/records/{record}` | Reads one record. |
+| POST | `/api/collections/{collection}/records` | Creates and returns a record. |
+| PATCH | `/api/collections/{collection}/records/{record}` | Updates only supplied properties and merges supplied fields into the record's data. |
+| DELETE | `/api/collections/{collection}/records/{record}` | Deletes it and returns 204. |
+
+For POST send `{"title":"Studio consultation","data":{"Duration":"30"},"published":false}` with `Content-Type: application/json`. Field names must match your collection and field values are strings, including numbers and ISO dates. New records default to drafts. Requests require a valid key and are limited to 60 successful operations per key per minute. Errors include a JSON `error` message and an HTTP status. Revoke keys under **API keys**. The existing `GET /api/data` feed remains available for published content.
