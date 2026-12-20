@@ -34,3 +34,9 @@ Set `GOBASE_ALERT_FROM`, `GOBASE_ALERT_TO`, and `RESEND_API_KEY` in the environm
 The hosted synthetic restore passed on Gobase Test, including record comparison, access checks and a private media checksum. The alert drill accepted two controlled staging failures and sent one message to Resend's simulated inbox. Resend rejected the real inbox test. Public release still requires a verified operator alert route, approved retention and support procedures, and product owner sign-off. A restore of an actual production backup has not been exercised.
 
 Track open release checks and deferred builds in the [GoBase backlog](backlog.md).
+
+### V1 API audit and scheduled checks
+
+Search server logs for the X-Request-ID returned by a GoBase API response. Events named gobase.api contain a generated reference, UTC time, route label, method, status, outcome and duration. Review denied and throttled responses alongside failed requests. This covers Next.js API handlers. Direct Supabase authentication and database operations have their own logs. Limit access to operators and agree retention before launch.
+
+After the hardened dashboard is deployed, set the repository variable GOBASE_MONITOR_ENABLED to true to enable the GitHub Actions availability workflow on the default branch. Run it manually first and confirm the operator receives failed-run notifications. The scheduled workflow requests both public homepages every 15 minutes, subject to GitHub scheduling delays. GoBase also requires the dashboard frame, referrer and MIME protections. Two consecutive failures flag the job. Dry-run mode suppresses Resend delivery. Review the next successful run for recovery. Repeated failures can generate multiple failed runs. Clear the variable to pause checks.

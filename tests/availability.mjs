@@ -45,3 +45,21 @@ test("the probe keeps credentials on the configured host", async () => {
   );
   assert.deepEqual(result, { ok: false, detail: "HTTP 302" });
 });
+
+test("dashboard monitoring catches missing security headers even on HTTP 200", async () => {
+  const headers = new Headers({
+    "Content-Security-Policy": "frame-ancestors 'none'; base-uri 'self'",
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+  });
+  const check = () =>
+    probe(
+      "https://example.test",
+      {},
+      async () => new Response(null, { headers }),
+      true,
+    );
+  assert.equal((await check()).ok, true);
+  headers.set("Content-Security-Policy", "frame-ancestors 'self'");
+  assert.equal((await check()).ok, false);
+});

@@ -47,3 +47,8 @@ Local Supabase passed enrollment, invalid and valid codes on both routes, email 
 - An owner can select Account → Two-factor authentication. A client can use the same control on the website admin page. Scan the QR code in an authenticator and verify a six-digit code. A verified authenticator is required on subsequent password sign-ins. Keep a secure backup of the authenticator before switching devices.
 - Test both sign-in routes, an incorrect code, recovery by email and authenticator removal. Confirm existing accounts without factors retain access and a password-only session for an enrolled user has no private rows. Public SDK feeds and standalone API keys have separate access rules.
 - Lost-device recovery needs a documented identity verification and escalation process before public rollout. Password reset alone cannot replace a lost authenticator. Keep the MFA-capable sign-in UI available for enrolled users during rollback.
+
+### Monitoring handoff
+
+- [x] Local API request references and outcome logs tested with synthetic inputs. Both public homepage probes returned HTTP 200 in availability-only mode.
+- [ ] After release approval, verify the hardened headers on production, enable the scheduled workflow and confirm operator notification and recovery. Track repeat-alert suppression and aggregate server-error thresholds under REL-02. See the [runbook](pilot-release.md#v1-api-audit-and-scheduled-checks).

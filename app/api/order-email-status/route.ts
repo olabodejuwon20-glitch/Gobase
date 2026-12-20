@@ -1,4 +1,5 @@
-export function GET() {
+import { audited } from "../audit";
+async function handleGet(_request: Request) {
   return Response.json(
     {
       configured: Boolean(
@@ -10,3 +11,5 @@ export function GET() {
     { headers: { "Cache-Control": "no-store" } },
   );
 }
+
+export const GET = audited("order-email-status", handleGet);

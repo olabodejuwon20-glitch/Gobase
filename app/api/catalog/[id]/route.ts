@@ -1,10 +1,11 @@
+import { audited } from "../../audit";
 import {migrated} from "../../../product-image";
 import { createClient } from "@supabase/supabase-js";
 const headers = {
   "Access-Control-Allow-Origin": "*",
   "Cache-Control": "no-store",
 };
-export async function GET(
+async function handleGet(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -28,3 +29,5 @@ export async function GET(
   }
   return Response.json(data, { headers });
 }
+
+export const GET = audited("catalog", handleGet);

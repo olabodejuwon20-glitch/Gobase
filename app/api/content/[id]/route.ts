@@ -1,5 +1,6 @@
+import { audited } from "../../audit";
 import { createClient } from "@supabase/supabase-js";
-export async function GET(
+async function handleGet(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -18,3 +19,5 @@ export async function GET(
     },
   });
 }
+
+export const GET = audited("content", handleGet);

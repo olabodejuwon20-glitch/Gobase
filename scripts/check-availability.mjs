@@ -2,7 +2,12 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
-export async function probe(url, headers, request = fetch) {
+export async function probe(
+  url,
+  headers,
+  request = fetch,
+  checkDashboard = false,
+) {
   try {
     const response = await request(url, {
       headers,
@@ -10,6 +15,16 @@ export async function probe(url, headers, request = fetch) {
       signal: AbortSignal.timeout(8000),
     });
     await response.body?.cancel();
+    if (response.ok && checkDashboard) {
+      const policy = response.headers.get("content-security-policy") || "";
+      if (
+        !/(?:^|;)\s*frame-ancestors\s+'none'\s*(?:;|$)/i.test(policy) ||
+        response.headers.get("referrer-policy") !== "no-referrer" ||
+        response.headers.get("x-content-type-options") !== "nosniff"
+      ) {
+        return { ok: false, detail: "dashboard security headers missing" };
+      }
+    }
     return { ok: response.ok, detail: "HTTP " + response.status };
   } catch (error) {
     return {
@@ -62,7 +77,12 @@ async function main() {
   const reference = randomUUID();
   const outcome = await checkTwice(
     async () => {
-      const result = await probe(target, headers);
+      const result = await probe(
+        target,
+        headers,
+        fetch,
+        env.GOBASE_CHECK_DASHBOARD === "1",
+      );
       console.log(name + " · " + result.detail);
       return result;
     },

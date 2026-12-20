@@ -1,0 +1,30 @@
+name: GoBase availability
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+permissions:
+  contents: read
+concurrency:
+  group: gobase-availability
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.repository == 'olabodejuwon20-glitch/Gobase' && vars.GOBASE_MONITOR_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - https://gobase-silk.vercel.app/
+          - https://fieldwork-garden-demo.vercel.app/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check twice and flag persistent failures
+        env:
+          GOBASE_CHECK_DASHBOARD: ${{ matrix.target == 'https://gobase-silk.vercel.app/' && '1' || '0' }}
+          GOBASE_PROBE_URL: ${{ matrix.target }}
+        run: node scripts/check-availability.mjs --dry-run

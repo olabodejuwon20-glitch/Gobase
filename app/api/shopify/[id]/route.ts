@@ -1,3 +1,4 @@
+import { audited } from "../../audit";
 import { createClient } from "@supabase/supabase-js";
 
 const apiVersion = "2026-01";
@@ -28,7 +29,7 @@ class ProviderError extends Error {
   }
 }
 
-export async function POST(
+async function handlePost(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -319,3 +320,5 @@ export async function POST(
     );
   }
 }
+
+export const POST = audited("shopify", handlePost);

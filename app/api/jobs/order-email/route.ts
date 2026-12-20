@@ -1,7 +1,8 @@
+import { audited } from "../../audit";
 import { sendOrderEmails } from "../../../order-mail";
 
 export const maxDuration = 60;
-export async function GET(req: Request) {
+async function handleGet(req: Request) {
   if (
     !process.env.CRON_SECRET ||
     req.headers.get("authorization") !== "Bearer " + process.env.CRON_SECRET
@@ -11,3 +12,5 @@ export async function GET(req: Request) {
   const processed = await sendOrderEmails();
   return new Response(null, { status: processed ? 204 : 503 });
 }
+
+export const GET = audited("order-email", handleGet);

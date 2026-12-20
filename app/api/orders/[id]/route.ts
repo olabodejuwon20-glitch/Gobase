@@ -1,3 +1,4 @@
+import { audited } from "../../audit";
 import { after } from "next/server";
 import { sendOrderEmails } from "../../../order-mail";
 import { createClient } from "@supabase/supabase-js";
@@ -10,7 +11,7 @@ const headers = {
 export function OPTIONS() {
   return new Response(null, { status: 204, headers });
 }
-export async function POST(
+async function handlePost(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -60,3 +61,5 @@ export async function POST(
   );
   return Response.json({ receipt: result.data }, { headers, status: 201 });
 }
+
+export const POST = audited("orders", handlePost);

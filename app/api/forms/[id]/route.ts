@@ -1,3 +1,4 @@
+import { audited } from "../../audit";
 import { createClient } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 
@@ -49,11 +50,11 @@ async function request(id: string, payload?: Record<string, string>) {
 }
 
 type Context = { params: Promise<{ id: string }> };
-export async function GET(_req: NextRequest, { params }: Context) {
+async function handleGet(_req: NextRequest, { params }: Context) {
   return request((await params).id);
 }
 
-export async function POST(req: NextRequest, { params }: Context) {
+async function handlePost(req: NextRequest, { params }: Context) {
   if (req.headers.get("content-type")?.split(";")[0] !== "application/json") {
     return response({ error: "Send a JSON object of form answers." }, 415);
   }
@@ -71,3 +72,7 @@ export async function POST(req: NextRequest, { params }: Context) {
   }
   return request((await params).id, payload);
 }
+
+export const GET = audited("forms", handleGet);
+
+export const POST = audited("forms", handlePost);

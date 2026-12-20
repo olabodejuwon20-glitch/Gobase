@@ -1,5 +1,6 @@
+import { audited } from "../audit";
 import { createClient } from "@supabase/supabase-js";
-export async function GET(req: Request) {
+async function handleGet(req: Request) {
   const token = req.headers
     .get("authorization")
     ?.match(/^Bearer (gb_[0-9a-f]{64})$/)?.[1];
@@ -19,3 +20,5 @@ export async function GET(req: Request) {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
+
+export const GET = audited("data", handleGet);

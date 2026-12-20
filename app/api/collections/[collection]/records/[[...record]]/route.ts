@@ -1,3 +1,4 @@
+import { audited } from "../../../../audit";
 import { createClient } from "@supabase/supabase-js";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -106,4 +107,5 @@ async function request(req: Request, { params }: Context) {
   });
 }
 
-export { request as GET, request as POST, request as PATCH, request as DELETE };
+const records = audited("collections", request);
+export { records as GET, records as POST, records as PATCH, records as DELETE };
