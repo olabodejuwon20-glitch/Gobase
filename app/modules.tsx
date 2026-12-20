@@ -1,3 +1,4 @@
+import { validImage } from "./image-validation";
 import { CopyText } from "./roles";
 import { useState, useEffect } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -261,10 +262,7 @@ export default function Modules({
     }
     if (kind === "media") {
       const file = form.get("image") as File;
-      if (
-        file.size > 5242880 ||
-        !["image/png", "image/jpeg", "image/webp"].includes(file.type)
-      )
+      if (!(await validImage(file)))
         throw Error("Choose a PNG, JPEG or WebP up to 5 MB.");
       data.path = [site.id, env, crypto.randomUUID()].join("/");
       data.alt = value("alt");

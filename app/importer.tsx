@@ -1,3 +1,4 @@
+import { validImage } from "./image-validation";
 import { migrated } from "./product-image";
 import { useEffect, useMemo, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -136,11 +137,7 @@ export default function Importer({
             });
             if (!res.ok) throw Error();
             blob = await res.blob();
-            if (
-              !["image/jpeg", "image/png", "image/webp"].includes(blob.type) ||
-              blob.size > 5242880
-            )
-              throw Error();
+            if (!(await validImage(blob))) throw Error();
           } catch {
             if (!skip)
               throw Error(

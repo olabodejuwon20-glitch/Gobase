@@ -490,4 +490,24 @@ await assert.rejects(formSubmit({ Email: "limited@example.test" }), {
 console.log(
   "Public form feedback, scalar validation and per-form rate limit passed",
 );
+await db.exec("reset role");
+await db.exec(readFileSync("supabase/migrations/20261220131708_v1_private_controls.sql", "utf8"));
+for (const table of ["collection_api_budget", "order_email_worker", "order_email_outbox"]) {
+  const [policy] = await rows(
+    `select relrowsecurity from pg_class where oid='gobase_private.${table}'::regclass`,
+  );
+  assert.equal(policy.relrowsecurity, true);
+  for (const role of ["anon", "authenticated"]) {
+    await db.exec("set role " + role);
+    await assert.rejects(rows("select * from gobase_private." + table), { code: "42501" });
+    await db.exec("reset role");
+  }
+}
+await db.exec("set role anon");
+await leaseMail();
+await login(0);
+const pending = (await rows(invite.replace("1@", "audit@")))[0].id;
+await rows(`update access set role='Content editor' where id='${pending}'`);
+assert.equal((await rows("select * from activity_log where operation='Role changed from Viewer to Content editor'")).length, 1);
+console.log("Private table protection and role audit passed");
 await db.close();

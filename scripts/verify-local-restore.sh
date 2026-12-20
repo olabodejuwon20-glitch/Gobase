@@ -10,7 +10,7 @@ trap 'docker stop "$source_db" "$target_db" >/dev/null 2>&1 || true' EXIT
 for container in "$source_db" "$target_db"; do
   docker run -d --rm --network none --name "$container" -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16-alpine >/dev/null
   for ((i=0;i<25;i++)); do
-    if docker exec "$container" psql -U postgres -tAc 'select 1' >/dev/null 2>&1; then break; fi
+    if docker exec "$container" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1 && docker exec "$container" psql -U postgres -tAc 'select 1' >/dev/null 2>&1; then break; fi
     sleep 1
   done
   docker exec "$container" psql -U postgres -v ON_ERROR_STOP=1 -q -c "create role anon; create role authenticated"

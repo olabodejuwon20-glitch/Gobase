@@ -1,3 +1,4 @@
+import { validImage } from "./image-validation";
 import StoreEmailSettings from "./store-email-settings";
 import Importer from "./importer";
 import { migrated } from "./product-image";
@@ -193,13 +194,7 @@ export default function Store({
         throw Error("Give each variant a different SKU.");
       if (files.length + draft.images.length > 8)
         throw Error("Up to eight photos per product.");
-      if (
-        files.some(
-          (f) =>
-            f.size > 5242880 ||
-            !["image/jpeg", "image/png", "image/webp"].includes(f.type),
-        )
-      )
+      if (!(await Promise.all(files.map(validImage))).every(Boolean))
         throw Error("Choose PNG, JPEG or WebP photos up to 5 MB each.");
       if (val("sale") && Number(val("sale")) >= Number(val("price")))
         throw Error("Sale price must be below the regular price.");

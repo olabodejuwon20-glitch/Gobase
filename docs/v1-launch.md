@@ -30,3 +30,11 @@
 2. Run `npm ci`, `npm test`, `node tests/content-import.mjs` and `npm run build` against staging. Repeat both handoff journeys and hosted auth and API checks. Record the date, revision and result beside each completed item.
 3. Review remaining boxes and obtain explicit approval for the tested revision and any deferrals (REL-07). Only then merge to `main` and verify the production deployment.
 4. Recheck login, recovery, SDK, publishing, client isolation, enquiries and orders using designated test sites. Confirm monitoring is healthy. Follow the runbook for any regression.
+
+## V1 security review evidence
+
+- Local checks passed for internal table RLS, direct client access denial and role-change logging. The migration needs staging verification with the worker and collections API before rollout. Apply the new migration only to an existing baseline.
+- Dashboard and admin responses block framing and omit referrers. The SDK retained cross-origin access and public forms remained embeddable. The worker returned 401 without credentials.
+- Browser upload checks now compare declared types with JPEG, PNG and WebP signatures across media, product photos and imports. Storage still enforces size and MIME restrictions. Server-side image decoding remains open.
+- The production dependency audit reported zero known issues at review time. Local monitoring tests passed. A synthetic PostgreSQL 16 restore passed with submission, media and policy checks.
+- Pending work includes MFA enrollment and recovery, email ownership verification for public signup, audit request identifiers and failure reporting, scheduled alerts, retention decisions, production recovery rehearsal and independent review. Keep release approval pending.
