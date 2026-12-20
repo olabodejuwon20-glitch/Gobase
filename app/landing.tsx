@@ -3,12 +3,12 @@ import {
   Boxes,
   Code2,
   FilePenLine,
-  Layers,
   LockKeyhole,
   Store,
   Users,
 } from "lucide-react";
 import { modes } from "./roles";
+import { BrandMark } from "./brand-mark";
 import styles from "./landing.module.css";
 
 const guides: Record<string, string> = {
@@ -73,7 +73,7 @@ export function Landing({
     <div className={styles.page}>
       <header className={styles.header}>
         <a className={styles.brand} href="/" aria-label="GoBase home">
-          <Layers aria-hidden="true" /> GoBase
+          <BrandMark /> gobase<span className={styles.dot}>.</span>
         </a>
         <nav aria-label="Main navigation">
           <a href="#how-it-works">How it works</a>
@@ -88,12 +88,12 @@ export function Landing({
         <section className={styles.hero}>
           <div className={styles.pitch}>
             <div className={styles.eyebrow}>
-              YOUR WEBSITE, YOUR CONTROL <span />
+              ONE WORKSPACE. ALL YOUR WEBSITES. <span />
             </div>
             <h1>
-              Build the website.
+              One workspace.
               <br />
-              <em>We handle the backend.</em>
+              <em>All your websites.</em>
             </h1>
             <p className={styles.lead}>
               Connect your existing website and manage what happens behind it.
@@ -129,7 +129,7 @@ export function Landing({
           >
             <div className={styles.mockTop}>
               <span className={styles.mockBrand}>
-                <Layers aria-hidden="true" /> GoBase
+                <BrandMark /> gobase<span className={styles.dot}>.</span>
               </span>
               <span className={styles.mockPill}>Production</span>
             </div>
@@ -259,9 +259,9 @@ export function Landing({
       </main>
       <footer className={styles.footer}>
         <span>
-          <Layers aria-hidden="true" /> GoBase
+          <BrandMark /> gobase<span className={styles.dot}>.</span>
         </span>
-        <p>Build the website. We handle the backend.</p>
+        <p>One workspace. All your websites.</p>
         <nav aria-label="Footer">
           <a href="/support">Support</a>
           <a href="/privacy">Privacy</a>

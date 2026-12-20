@@ -6,11 +6,11 @@ body {
   font:
     14px/1.5 "Inter Variable",
     system-ui;
-  color: #152f2b;
-  background: #f6f9f8;
-  --green: #087f68;
-  --edge: 1px solid #d8e4e0;
-  --mut: #536c67;
+  color: #17223a;
+  background: #f7f8fc;
+  --green: #007f6b;
+  --edge: 1px solid #dde2eb;
+  --mut: #56657a;
   --side: 256px;
 }
 button,
