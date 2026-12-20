@@ -35,7 +35,7 @@
 
 - Local checks passed for internal table RLS, direct client access denial and role-change logging. The migration needs staging verification with the worker and collections API before rollout. Apply the new migration only to an existing baseline.
 - Dashboard and admin responses block framing and omit referrers. The SDK retained cross-origin access and public forms remained embeddable. The worker returned 401 without credentials.
-- Browser upload checks now compare declared types with JPEG, PNG and WebP signatures across media, product photos and imports. Storage still enforces size and MIME restrictions. Server-side image decoding remains open.
+- Browser upload checks now compare declared types with JPEG, PNG and WebP signatures across media, product photos and imports. Storage still enforces size and MIME restrictions. Server-side image decoding is implemented locally. See Image upload rollout below.
 - The production dependency audit reported zero known issues at review time. Local monitoring tests passed. A synthetic PostgreSQL 16 restore passed with submission, media and policy checks.
 - Pending work includes MFA enrollment and recovery, email ownership verification for public signup, audit request identifiers and failure reporting, scheduled alerts, retention decisions, production recovery rehearsal and independent review. Keep release approval pending.
 
@@ -52,3 +52,10 @@ Local Supabase passed enrollment, invalid and valid codes on both routes, email 
 
 - [x] Local API request references and outcome logs tested with synthetic inputs. Both public homepage probes returned HTTP 200 in availability-only mode.
 - [ ] After release approval, verify the hardened headers on production, enable the scheduled workflow and confirm operator notification and recovery. Track repeat-alert suppression and aggregate server-error thresholds under REL-02. See the [runbook](pilot-release.md#v1-api-audit-and-scheduled-checks).
+
+## Image upload rollout
+
+- Local checks passed for private media and catalog uploads, direct-write restrictions, role revocation, MFA, metadata removal and synthetic database restore. Run `node --test tests/images.mjs` and `npm test` after changes.
+- Configure the matching server-only Supabase secret in each deployment environment. Coordinate the validated images migration with the updated app during a short upload pause. Older clients must refresh because direct writes to the final buckets are blocked. Roll back to a compatible uploader if needed.
+- Verify manual and imported images on staging. New still images are limited to 5 MiB before and after processing and 32 megapixels. Existing images are untouched. Catalog images remain public by URL. Private media requires authorized access.
+- The private inbox holds originals until processing. The server removes the source after downloading it and the client retries cleanup. Interrupted transfers can leave private objects. Agree on a retention interval and schedule cleanup via the Storage API before public rollout.

@@ -1,3 +1,4 @@
+import { uploadImage } from "./upload-image";
 import { validImage } from "./image-validation";
 import { migrated } from "./product-image";
 import { useEffect, useMemo, useState } from "react";
@@ -148,11 +149,7 @@ export default function Importer({
             missing.push(product.title);
             continue;
           }
-          const path = site.id + "/" + crypto.randomUUID();
-          const r = await storage.upload(path, blob, {
-            contentType: blob.type,
-          });
-          if (r.error) throw r.error;
+          const { path } = await uploadImage(api, site.id, "catalog", env, blob);
           images.push(path);
           uploaded.push(path);
         }

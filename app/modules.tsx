@@ -1,3 +1,4 @@
+import { uploadImage } from "./upload-image";
 import { validImage } from "./image-validation";
 import { CopyText } from "./roles";
 import { useState, useEffect } from "react";
@@ -264,10 +265,10 @@ export default function Modules({
       const file = form.get("image") as File;
       if (!(await validImage(file)))
         throw Error("Choose a PNG, JPEG or WebP up to 5 MB.");
-      data.path = [site.id, env, crypto.randomUUID()].join("/");
+      const uploaded = await uploadImage(api, site.id, "gobase", env, file);
+      data.path = uploaded.path;
       data.alt = value("alt");
-      data.bytes = file.size;
-      checked(await bucket.upload(data.path, file));
+      data.bytes = uploaded.bytes;
     }
     const values = { title, data, published: form.has("live") };
     const table = api.from("items");

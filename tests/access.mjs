@@ -527,4 +527,24 @@ await assert.rejects(rows("insert into workspaces(name) values ('Restricted')"),
 await db.exec("set test.aal='aal2'");
 assert.ok((await rows("select id from workspaces")).length);
 console.log("MFA enrollment, restricted access and elevated session passed");
+await db.exec("reset role");
+await db.exec(readFileSync("supabase/migrations/20261220140230_validated_images.sql", "utf8"));
+const canProcess = async (bucket) =>
+  (await db.query("select can_process_image($1,$2) as allowed", [site, bucket])).rows[0].allowed;
+await login(0);
+assert.equal(await canProcess("catalog"), true);
+await db.exec("set test.aal='aal1'");
+assert.equal(await canProcess("catalog"), false);
+await db.exec("set test.aal='aal2'");
+await rows(`delete from access where site='${site}'`);
+await rows(`insert into access(site,email,role) values ('${site}','1@example.org','Content editor')`);
+await db.exec(`reset role; update access set member='${ids[1]}' where site='${site}'`);
+await login(1);
+assert.equal(await canProcess("gobase"), true);
+assert.equal(await canProcess("catalog"), false);
+await login(0);
+await rows(`delete from access where site='${site}'`);
+await login(1);
+assert.equal(await canProcess("gobase"), false);
+console.log("Image permissions, MFA, and revocation passed");
 await db.close();

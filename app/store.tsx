@@ -1,3 +1,4 @@
+import { uploadImage } from "./upload-image";
 import { validImage } from "./image-validation";
 import StoreEmailSettings from "./store-email-settings";
 import Importer from "./importer";
@@ -201,9 +202,7 @@ export default function Store({
       const added: string[] = [];
       try {
         for (const f of files) {
-          const path = site.id + "/" + crypto.randomUUID();
-          const { error } = await bucket.upload(path, f);
-          if (error) throw error;
+          const { path } = await uploadImage(api, site.id, "catalog", env, f);
           added.push(path);
         }
         const values = {
