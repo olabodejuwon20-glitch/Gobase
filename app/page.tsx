@@ -876,7 +876,7 @@ export default function Home() {
   return (
     <div className={slim ? "slim" : ""}>
       {!account ? (
-        <Landing mode={mode} choose={choose}>
+        <Landing mode={mode} choose={choose} onCreate={() => popup("Create account")}>
           <form className="login" onSubmit={submit}>
             <h2>Welcome back</h2>
             <p>Sign in to manage your websites.</p>

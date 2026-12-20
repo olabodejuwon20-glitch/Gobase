@@ -1,97 +1,556 @@
-.landing {
-  display: grid;
-  grid-template-columns: minmax(0, 590px) minmax(340px, 420px);
+.page {
+  background: #f7faf7;
+  color: #14352f;
+  overflow: hidden;
+}
+.header,
+.hero,
+.intro,
+.audience,
+.features,
+.entry,
+.footer {
+  padding-inline: max(5vw, calc((100vw - 1280px) / 2));
+}
+.header {
+  height: 86px;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6vw;
-  min-height: 100svh;
-  padding: 56px 5vw;
+  justify-content: space-between;
+  background: #062f29;
+  color: #fff;
+}
+.brand,
+.footer > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 760;
+  font-size: 25px;
+  letter-spacing: -0.05em;
+  text-decoration: none;
+  color: inherit;
+}
+.brand svg,
+.footer svg {
+  width: 28px;
+  height: 28px;
+  color: #85edc5;
+}
+.header nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+.header a,
+.header button,
+.actions a {
+  color: inherit;
+  text-decoration: none;
+}
+.header nav a:hover,
+.actions a:hover {
+  text-decoration: underline;
+}
+.header nav button,
+.actions button,
+.entry button {
+  background: #88efc7;
+  color: #072e29;
+  border-radius: 100px;
+  padding: 13px 21px;
+  font-weight: 700;
+}
+.header button svg,
+.actions svg,
+.entry button svg {
+  width: 17px;
+  height: 17px;
+}
+.hero {
   background:
-    repeating-radial-gradient(
-      ellipse at 98% 123%,
-      transparent 0 32px,
-      #8effda13 33px 34px,
-      transparent 35px 47px
-    ),
-    radial-gradient(ellipse at bottom right, #11846b, transparent 66%), #082f2b;
+    radial-gradient(circle at 76% 68%, #176958 0, transparent 40%), #062f29;
+  color: #fff;
+  display: grid;
+  grid-template-columns: 1.02fr 0.98fr;
+  gap: 4vw;
+  align-items: center;
+  min-height: 660px;
+  padding-block: 80px 104px;
 }
-.pitch {
+.eyebrow,
+.kicker {
+  color: #00775e;
+  font-size: 12px;
+  letter-spacing: 0.17em;
+  font-weight: 800;
+}
+.eyebrow {
+  color: #9ceac9;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.eyebrow span {
+  width: 46px;
+  height: 1px;
+  background: currentColor;
+}
+.pitch h1 {
+  font-size: clamp(48px, 5.4vw, 82px);
+  letter-spacing: -0.065em;
+  line-height: 1.05;
+  margin: 25px 0;
+}
+.pitch h1 em {
+  color: #91f1c9;
+  font-style: normal;
+}
+.lead {
+  color: #d0e8df;
+  font-size: 19px;
+  max-width: 580px;
+  line-height: 1.6;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 28px 0 50px;
+}
+.actions a {
+  font-weight: 650;
+}
+.selector {
+  border-top: 1px solid #ffffff30;
+  padding-top: 22px;
+}
+.selector > span {
+  color: #bcded1;
+}
+.selector > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+.selector button {
+  border: 1px solid #ffffff55;
   color: white;
+  border-radius: 30px;
+  padding: 9px 14px;
 }
-.pitch strong {
+.selector button[aria-pressed="true"],
+.selector button:hover {
+  background: #91f1c9;
+  color: #06342b;
+}
+.selector p {
+  color: #c6e3d7;
+  max-width: 480px;
+  margin: 14px 0 0;
+  min-height: 3em;
+}
+.visual {
+  position: relative;
+  padding: 18px 15px 50px;
+}
+.visual:before {
+  content: "";
+  position: absolute;
+  inset: -35px -70px 10px 0;
+  border: 1px solid #a4f3d537;
+  border-radius: 50%;
+  transform: rotate(-16deg);
+}
+.mockTop,
+.mockBody {
+  position: relative;
+}
+.mockTop {
+  height: 58px;
+  background: #f7fcf8;
+  border-radius: 18px 18px 0 0;
+  color: #14352f;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+.mockBrand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+}
+.mockBrand svg {
+  color: #0d9b79;
+}
+.mockPill {
+  font-size: 11px;
+  color: #0b7c60;
+  background: #d9f8e8;
+  border-radius: 20px;
+  padding: 5px 10px;
+}
+.mockBody {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  min-height: 330px;
+  background: #eef5f0;
+  border-radius: 0 0 18px 18px;
+  overflow: hidden;
+  box-shadow: 0 28px 65px #021d1999;
+}
+.mockSidebar {
+  background: #fff;
+  padding: 28px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  color: #617d72;
+  font-size: 12px;
+}
+.mockSidebar span:first-child {
+  background: #e2f7eb;
+  color: #096c57;
+  border-radius: 7px;
+  padding: 6px;
+}
+.mockMain {
+  padding: 30px 26px;
+}
+.mockMain small {
+  color: #68877a;
+  letter-spacing: 0.15em;
+  font-size: 10px;
+}
+.mockMain h2 {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+  margin: 8px 0 22px;
+}
+.mockCards {
+  display: flex;
+  gap: 12px;
+}
+.mockCards div {
+  flex: 1;
+  background: #fff;
+  border-radius: 11px;
+  padding: 15px;
+  display: grid;
+  gap: 6px;
+}
+.mockCards span,
+.mockList span {
+  font-size: 12px;
+  color: #5c766c;
+}
+.mockCards b {
+  font-size: 27px;
+}
+.mockList {
+  background: #fff;
+  margin-top: 12px;
+  border-radius: 11px;
+  padding: 15px;
+  display: grid;
+  gap: 12px;
+}
+.mockList i {
+  height: 7px;
+  border-radius: 10px;
+  background: #e4eee8;
+}
+.mockList i:last-child {
+  width: 65%;
+}
+.floatCard {
+  position: absolute;
+  right: -10px;
+  bottom: 20px;
+  background: #fff;
+  color: #123a30;
+  box-shadow: 0 16px 38px #031b1855;
+  border-radius: 12px;
+  padding: 14px;
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 24px;
-  letter-spacing: -1px;
-  margin-bottom: 64px;
 }
-.pitch svg {
-  color: #90f5cd;
-  width: 30px;
+.floatIcon {
+  background: #def8e9;
+  color: #0b8b66;
+  border-radius: 50%;
   height: 30px;
+  width: 30px;
+  display: grid;
+  place-items: center;
 }
-.pitch h1 {
-  font-size: clamp(44px, 5vw, 74px);
-  line-height: 1.04;
+.floatCard div {
+  display: grid;
+  gap: 2px;
+}
+.floatCard small {
+  color: #668076;
+}
+.intro,
+.audience,
+.features,
+.entry {
+  padding-block: 96px;
+}
+.intro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9vw;
+}
+.intro h2,
+.audience h2,
+.features h2,
+.entry h2 {
+  font-size: clamp(33px, 3.5vw, 53px);
+  line-height: 1.13;
   letter-spacing: -0.055em;
-  text-wrap: balance;
+  margin: 14px 0 20px;
 }
-.pitch span {
-  color: #90f5cd;
-}
-.pitch p {
-  max-width: 490px;
-  color: #d9f3eb;
-  font-size: 17px;
-  margin: 24px 0 36px;
-}
-.options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.options button {
-  border: 1px solid #ffffff55;
-  border-radius: 24px;
-}
-.options button:hover,
-.options button[aria-pressed="true"] {
-  background: #90f5cd;
-  color: #082f2b;
-}
-.options button:focus-visible {
-  outline-color: white;
-}
-.pitch p:last-child {
-  font-size: 15px;
-  min-height: 4.5em;
-  margin: 16px 0 0;
-}
-.landing form {
+.intro ol {
+  list-style: none;
   margin: 0;
-  width: 100%;
-  padding: clamp(20px, 3vw, 36px);
-  box-shadow: 0 24px 60px #04201c44;
+  padding: 0;
 }
-@media (max-width: 840px) {
-  .landing {
-    grid-template-columns: minmax(0, 500px);
-    gap: 24px;
-    padding: 30px 5vw;
+.intro li {
+  display: flex;
+  gap: 23px;
+  padding: 17px 0;
+  border-bottom: 1px solid #d5e4da;
+}
+.intro li b {
+  color: #078b6b;
+  font-size: 20px;
+}
+.intro li strong {
+  font-size: 19px;
+}
+.intro li p,
+.audience p,
+.features p,
+.entry p {
+  color: #547267;
+  line-height: 1.6;
+}
+.audience {
+  background: #eaf4ed;
+}
+.pathGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 35px;
+}
+.pathGrid article {
+  background: #fff;
+  padding: 30px;
+  border-radius: 18px;
+  min-height: 220px;
+}
+.pathGrid svg,
+.featureGrid svg {
+  color: #078b6b;
+  width: 27px;
+  height: 27px;
+}
+.pathGrid h3,
+.featureGrid h3 {
+  font-size: 20px;
+  margin: 20px 0 7px;
+}
+.features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8vw;
+}
+.featureGrid {
+  display: grid;
+  gap: 12px;
+}
+.featureGrid article {
+  display: flex;
+  gap: 18px;
+  background: #fff;
+  border: 1px solid #dce9df;
+  border-radius: 15px;
+  padding: 18px;
+}
+.featureGrid h3 {
+  margin: 0;
+}
+.featureGrid p {
+  margin: 6px 0 0;
+}
+.entry {
+  background: #083a32;
+  color: #fff;
+  display: grid;
+  grid-template-columns: 1fr minmax(320px, 430px);
+  gap: 7vw;
+  align-items: center;
+}
+.entry .kicker {
+  color: #95efc8;
+}
+.entry p {
+  color: #c5e0d4;
+  font-size: 17px;
+}
+.entry button {
+  margin-top: 15px;
+}
+.entry form {
+  width: 100%;
+  margin: 0;
+  padding: 30px;
+  box-shadow: 0 25px 60px #04251f66;
+}
+.footer {
+  background: #062b26;
+  color: #fff;
+  padding-block: 38px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.footer p {
+  color: #bddecf;
+  margin: 0 auto 0 0;
+}
+.footer nav {
+  display: flex;
+  gap: 17px;
+  flex-wrap: wrap;
+}
+.footer a {
+  color: #d3e8dd;
+  text-decoration: none;
+}
+@media (max-width: 900px) {
+  .header nav a {
+    display: none;
   }
-  .pitch strong {
-    margin-bottom: 24px;
+  .hero,
+  .intro,
+  .features,
+  .entry {
+    grid-template-columns: 1fr;
+  }
+  .hero {
+    padding-block: 55px 75px;
+  }
+  .visual {
+    max-width: 560px;
+    width: 100%;
+    margin: auto;
+  }
+  .intro,
+  .audience,
+  .features,
+  .entry {
+    padding-block: 68px;
+  }
+  .footer {
+    flex-wrap: wrap;
+  }
+  .footer p {
+    margin: 0;
+  }
+  .footer nav {
+    width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  .header {
+    height: 68px;
+  }
+  .header nav {
+    gap: 0;
+  }
+  .header nav button {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .brand svg {
+    width: 24px;
+  }
+  .hero {
+    gap: 20px;
+    padding-top: 42px;
   }
   .pitch h1 {
-    font-size: clamp(32px, 9vw, 46px);
+    font-size: clamp(36px, 10vw, 51px);
   }
-  .pitch p {
-    margin: 16px 0;
-    font-size: 15px;
+  .lead {
+    font-size: 16px;
   }
-  .options button {
-    font-size: 13px;
-    padding: 10px 8px;
+  .actions {
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+  .actions button {
+    padding: 12px 17px;
+  }
+  .selector button {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .selector p {
+    font-size: 14px;
+  }
+  .visual {
+    padding: 8px 4px 35px;
+  }
+  .mockBody {
+    grid-template-columns: 78px 1fr;
+    min-height: 250px;
+  }
+  .mockSidebar {
+    padding: 18px 6px;
+    font-size: 9px;
+  }
+  .mockMain {
+    padding: 20px 12px;
+  }
+  .mockMain h2 {
+    font-size: 18px;
+  }
+  .mockCards div {
+    padding: 10px;
+  }
+  .mockCards b {
+    font-size: 21px;
+  }
+  .floatCard {
+    right: 0;
+    bottom: 3px;
+    font-size: 11px;
+  }
+  .floatCard small {
+    font-size: 10px;
+  }
+  .pathGrid {
+    grid-template-columns: 1fr;
+  }
+  .pathGrid article {
+    min-height: auto;
+  }
+  .entry form {
+    padding: 22px;
+  }
+  .footer p {
+    width: 100%;
   }
 }
