@@ -21,4 +21,14 @@ For a frontend regression, roll back to the previous known-good Vercel deploymen
 - Start with invited pilot sites. Confirm support contact and hours, data retention and deletion terms, backup retention, and recovery objectives before onboarding them. Apply retention decisions to enquiries, media, diagnostics and backup copies.
 - Keep account email confirmation as currently configured during this closeout. Revisit the policy for public release. Shopify live verification and new connectors remain outside this sprint.
 
-Public release remains gated on a hosted restore drill, verified alert delivery, retention decisions and product owner sign-off.
+### Availability alert drill
+
+Run `node --test tests/availability.mjs` to check the healthy, transient failure and consecutive failure cases. The one-shot probe checks an HTTPS endpoint, retries once after 30 seconds, and sends one alert if both checks fail. Run it from a monitoring host or manually with the following settings.
+
+```bash
+GOBASE_PROBE_URL=https://gobase-silk.vercel.app/ node scripts/check-availability.mjs --dry-run
+```
+
+Set `GOBASE_ALERT_FROM`, `GOBASE_ALERT_TO`, and `RESEND_API_KEY` in the environment to enable delivery. An optional `GOBASE_PROBE_API_KEY` supplies the apikey header to the target only. Set `GOBASE_ALERT_TEST=1` for a labelled test alert, and use an intentionally failing path on an isolated staging service. Exit 0 means healthy or recovered, 1 means two probes failed, and 2 means the check could not run or delivery failed. The script is manual and does not set up a schedule. Production monitoring should confirm the operator route and handle deduplication across scheduled runs.
+
+The hosted synthetic restore passed on Gobase Test, including record comparison, access checks and a private media checksum. The alert drill accepted two controlled staging failures and sent one message to Resend's simulated inbox. Resend rejected the real inbox test. Public release still requires a verified operator alert route, approved retention and support procedures, and product owner sign-off. A restore of an actual production backup has not been exercised.
