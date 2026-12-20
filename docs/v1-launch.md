@@ -1,0 +1,32 @@
+# GoBase v1 launch checklist
+
+**Status — preparing for public signup. Launch approval pending.** Keep expansion work on `next/roadmap`. The release candidate lives on `staging/self-service-connection`. See the [backlog](backlog.md) for evidence and the [runbook](pilot-release.md) for recovery and alert procedures.
+
+## Already demonstrated
+
+- [x] Candidate `054d437` passed the access suite, three import tests and the Next.js production build with staging configuration.
+
+- [x] Hosted signup, login, password recovery and Collections REST passed earlier pilot checks. Public inbox delivery is still open below.
+- [x] Staging at `4650d1f` preserved existing products and content, detected duplicate imports, published drafts and accepted an on-site order and enquiry. An invited client could see the enquiry and could not read the other site.
+- [x] Synthetic restore tests recovered records, permissions and media. Simulated inboxes accepted order emails and a test alert.
+
+## Work we can do before buying a domain
+
+- [ ] Engineering · REL-06 — Test owner, client admin, editor, viewer and revoked access across sites and environments. Check private media, keys and submissions. Review audit outcomes and request IDs. Record gaps and resolve or explicitly defer each one.
+- [ ] Operations · REL-01/02 — Schedule monitoring, assign an operator and verify a staged outage reaches them. Verify repeat alerts and recovery. An alternate alert channel can work before email setup.
+- [ ] Owner and operations · REL-03/04 — Agree on retention, acceptable data loss and recovery time, support coverage and escalation. Approve handling of production data before restoring an actual backup and Storage objects to an isolated target. Record recovery times and verify tenant isolation.
+
+## Domain and email decisions
+
+- [ ] Owner · REL-05 — Decide whether to keep signup confirmation disabled. Test the chosen policy with a new external account.
+- [ ] Engineering · REL-08 — Verify a sending domain in Resend, configure Supabase Auth SMTP and allowed redirects, then test password reset through a real inbox outside the project team. Follow the link, set a new password and sign back in.
+- Optional app address — Keep `gobase-silk.vercel.app` or add a custom hostname in Vercel. If changed, check TLS, auth redirects, admin links, existing SDK URLs and order admin links.
+- Conditional · STORE-01 — If launching order email, configure the shared verified sender in `ORDER_EMAIL_FROM`. Verify owner and customer delivery on an enabled test store and silence on a disabled store. Website owners control recipients. Branded senders per website and general enquiry emails are outside this tested flow.
+- Conditional · SHOP-01 — Require a live development-store test before advertising Shopify support. Record any deferred scope in release notes.
+
+## When the owner requests launch
+
+1. Compare the candidate with current `main`. Record the exact commit, scope, reviewer, open risks and previous working Vercel deployment. Recheck backups and rollback compatibility.
+2. Run `npm ci`, `npm test`, `node tests/content-import.mjs` and `npm run build` against staging. Repeat both handoff journeys and hosted auth and API checks. Record the date, revision and result beside each completed item.
+3. Review remaining boxes and obtain explicit approval for the tested revision and any deferrals (REL-07). Only then merge to `main` and verify the production deployment.
+4. Recheck login, recovery, SDK, publishing, client isolation, enquiries and orders using designated test sites. Confirm monitoring is healthy. Follow the runbook for any regression.

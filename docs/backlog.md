@@ -1,5 +1,7 @@
 # GoBase backlog
 
+Start with the [v1 launch checklist](v1-launch.md) for the release decision.
+
 This is the handoff for work that is blocked, partially verified, or intentionally deferred. Update a row when its blocker changes. Close a row when its verification step passes or the owner explicitly defers it.
 
 ## Before a public release
