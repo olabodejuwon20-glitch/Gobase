@@ -67,3 +67,8 @@ Apply the account privacy migration after the MFA migration. On staging, open Ac
 Before public signup, assign an operator and a review interval for the restricted Supabase account_deletion_requests table. Confirm identity through an approved channel, offer export and resolve owned workspaces and Storage ownership. Check pending invitations, retained records, audit history and backups. Recheck cancellation immediately before fulfilling an approved request through Supabase Auth. Deleting the identity removes accepted memberships and its queue entry. Owned workspaces block deletion. Confirm completion and record any legally required retention separately.
 
 Website owners can preview a batch of up to 500 enquiries by website, environment and age, then explicitly remove it. Check the business retention policy and any holds first. Cleanup is manual. Orders, activity logs, backups and temporary files need separate retention decisions. Review residual personal data in those systems before reporting erasure.
+
+## Public policies and support
+
+- Review the drafts at /privacy, /terms and /cookies before publication. Confirm operator identity and address, jurisdiction, applicable legal bases and rights, data transfers, retention periods, complaint channels, contract terms and effective dates. Review actual production cookies and third-party settings. Remove draft labels and reconsider indexing after approval.
+- Set GOBASE_SUPPORT_EMAIL to a monitored public inbox, rebuild and test the contact link at /support. Verify inbound delivery and assign owners for security, account recovery and privacy requests. The pilot fallback directs clients to their inviter.

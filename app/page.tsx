@@ -1,4 +1,5 @@
 "use client";
+import { PublicLinks } from "./public-links";
 import { Privacy } from "./privacy";
 import { Authenticator, needsCode } from "./mfa";
 import { useEffect, useState, useRef, FormEvent } from "react";
@@ -899,6 +900,7 @@ export default function Home() {
               Resend confirmation
             </button>
           )}
+          <PublicLinks />
         </form>
       ) : (
         <>
@@ -1468,6 +1470,7 @@ export default function Home() {
         {modal === "Account" && (
           <>
             <p>{account}</p>
+            <PublicLinks />
             {api && <Authenticator api={api} />}
             {api && <Privacy key={uid} api={api} />}
             {api && action("Change password")}

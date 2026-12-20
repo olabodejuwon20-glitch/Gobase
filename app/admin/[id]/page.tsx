@@ -1,4 +1,5 @@
 "use client";
+import { PublicLinks } from "../../public-links";
 import { Privacy } from "../../privacy";
 import { Authenticator, needsCode } from "../../mfa";
 import { use, useEffect, useState } from "react";
@@ -257,6 +258,7 @@ export default function Portal({
           </form>
         </section>
       )}
+      <PublicLinks />
     </main>
   );
 }

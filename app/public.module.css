@@ -1,0 +1,53 @@
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  padding: 14px 0 4px;
+  border-top: var(--edge);
+  font-size: 13px;
+}
+.links a,
+.page a {
+  color: #066451;
+  text-underline-offset: 4px;
+}
+.page {
+  max-width: 760px;
+  padding: clamp(20px, 5vw, 54px) 22px 80px;
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.page .brand {
+  display: inline-block;
+  font-weight: 750;
+  font-size: 23px;
+  text-decoration: none;
+  letter-spacing: -1px;
+}
+.page .links {
+  justify-content: flex-start;
+  margin: 16px 0 40px;
+  font-size: 15px;
+}
+.page h1 {
+  font-size: clamp(32px, 6vw, 48px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  margin: 0 0 16px;
+}
+.page h2 {
+  margin: 32px 0 8px;
+  font-size: 21px;
+  line-height: 1.35;
+}
+.page p {
+  margin: 0 0 16px;
+  color: #344f49;
+}
+.page .draft {
+  font-size: 14px;
+  font-weight: 600;
+  color: #735215;
+}
