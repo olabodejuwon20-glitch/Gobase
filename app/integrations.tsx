@@ -1,3 +1,4 @@
+import ConnectionGuide, { VerificationChecklist } from "./connection-guide";
 import { useState, useRef, useEffect } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CopyText } from "./roles";
@@ -17,6 +18,7 @@ export default function Integrations({
   refresh,
   invite,
   keys,
+  navigate,
 }: {
   site: SetupSite;
   api: SupabaseClient;
@@ -24,6 +26,7 @@ export default function Integrations({
   refresh: () => Promise<void>;
   invite: () => void;
   keys: () => void;
+  navigate: (module: string, migration?: boolean) => void;
 }) {
   const [section, show] = useState("Quick start"),
     [result, status] = useState(""),
@@ -222,37 +225,16 @@ export default function Integrations({
         ))}
       </div>
       {section === "Quick start" && (
-        <>
-          <h3>1. Choose what to publish</h3>
-          <p>
-            {commerce ? "Published production products are public. " : ""}
-            Private API keys stay on your server.
-          </p>
-          {has("entry") && (
-            <>
-              <p>
-                Public content · {cms ? "On" : "Off"} · Includes all published
-                production titles, slugs and text. Media files stay private.
-              </p>
-              <button disabled={busy} onClick={toggle}>
-                {cms ? "Disable public content" : "Enable public content"}
-              </button>
-            </>
-          )}
-          <h3>2. Connect your website</h3>
-          <p>
-            Use the SDK or API to connect the modules you enabled in Setup. The
-            AI prompt includes the code for this website. Your source code stays
-            with you.
-          </p>
-          <button className="primary" onClick={() => show("SDK & API")}>
-            Get integration code
-          </button>
-          <h3>3. Give your client access</h3>
-          <button onClick={() => show("Client access")}>
-            Open access options
-          </button>
-        </>
+        <ConnectionGuide
+          key={site.id}
+          modules={site.modules}
+          platform={site.platform}
+          contentVisible={site.public_content}
+          busy={busy}
+          toggleContent={toggle}
+          show={show}
+          navigate={navigate}
+        />
       )}
       {section === "SDK & API" && (
         <>
@@ -346,6 +328,7 @@ export default function Integrations({
       )}
       {section === "Test connection" && (
         <>
+          <VerificationChecklist modules={site.modules} />
           <h3>Test public data</h3>
           {links.length || forms.length ? (
             <button onClick={test} disabled={busy || !!probe}>
@@ -397,7 +380,8 @@ export default function Integrations({
           <p>
             Share this address with your client. They also need a private
             invitation code for first access. Choose Client admin to let them
-            manage the modules enabled for this website.
+            manage the modules enabled for this website. Look for Content or
+            Forms on a service site, and Store on a commerce site.
           </p>
           <Snippet text={portal} label="Copy admin URL" />
           <button className="primary" onClick={invite}>

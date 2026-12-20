@@ -28,6 +28,7 @@ export default function Importer({
   products,
   reload,
   lock,
+  draftOnly = false,
 }: {
   api: SupabaseClient;
   env: string;
@@ -35,6 +36,7 @@ export default function Importer({
   products: Record<string, any>[];
   reload: () => Promise<void>;
   lock: (b: boolean) => void;
+  draftOnly?: boolean;
 }) {
   const [raw, rows] = useState<Record<string, any>[]>([]),
     [name, label] = useState(""),
@@ -160,7 +162,7 @@ export default function Importer({
         items.push({
           ...product,
           images,
-          published: publish && product.published,
+          published: !draftOnly && publish && product.published,
         });
       }
       update("Saving catalog…");
@@ -300,7 +302,9 @@ export default function Importer({
                           : item.variants.reduce((n, v) => n + v.stock, 0) +
                             " units") +
                         " · " +
-                        (publish && item.published ? "Published" : "Draft")
+                        (!draftOnly && publish && item.published
+                          ? "Published"
+                          : "Draft")
                       : issue}
                   </small>
                 </div>
@@ -319,14 +323,21 @@ export default function Importer({
               />{" "}
               Continue if a photo cannot be downloaded
             </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={publish}
-                onChange={(e) => live(e.target.checked)}
-              />{" "}
-              Publish imported products unless marked as drafts
-            </label>
+            {draftOnly ? (
+              <p>
+                Guided imports save every product as a draft. Review products
+                before publishing them.
+              </p>
+            ) : (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={publish}
+                  onChange={(e) => live(e.target.checked)}
+                />
+                Publish imported products unless marked as drafts
+              </label>
+            )}
             <button
               className="primary"
               disabled={!valid.length}

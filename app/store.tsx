@@ -89,8 +89,10 @@ export default function Store({
   env,
   refresh,
   technical = true,
+  guidedImport = false,
 }: {
   technical?: boolean;
+  guidedImport?: boolean;
   api: SupabaseClient;
   site: SetupSite;
   env: string;
@@ -98,7 +100,7 @@ export default function Store({
 }) {
   const [products, list] = useState<Product[]>([]),
     [orders, inbox] = useState<Order[]>([]),
-    [page, go] = useState("Products"),
+    [page, go] = useState(guidedImport ? "Import & export" : "Products"),
     [draft, edit] = useState<Product | null>(null),
     [files, pick] = useState<File[]>([]),
     [search, find] = useState(""),
@@ -376,6 +378,7 @@ export default function Store({
             await refresh();
           }}
           lock={wait}
+          draftOnly={guidedImport}
         />
       ) : draft ? (
         <section>

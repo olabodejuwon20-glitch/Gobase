@@ -17,6 +17,7 @@ import Store from "./store";
 import Setup, { SetupSite } from "./setup";
 import { ShoppingBag, SlidersHorizontal } from "lucide-react";
 import Connector from "./wordpress";
+import ContentImporter from "./content-importer";
 import Shopify from "./shopify";
 type Field = { name: string; type: string; required: boolean };
 type Item = {
@@ -107,6 +108,7 @@ export default function Modules({
     [secret, reveal] = useState(""),
     [preview, view] = useState(""),
     [revision, reload] = useState(0);
+  const [guidedImport, setGuidedImport] = useState<"store" | "entry">();
   useEffect(() => {
     let active = true;
     load(true);
@@ -168,6 +170,7 @@ export default function Modules({
     (r) => r.kind === kind && (r.parent || "") === parent,
   );
   function nav(k: string, p = "") {
+    setGuidedImport(undefined);
     const params = new URLSearchParams(location.search);
     if (params.get("module") !== k) {
       params.set("module", k);
@@ -393,6 +396,11 @@ export default function Modules({
           refresh={refresh}
           invite={invite}
           keys={() => nav("key")}
+          navigate={(module, migration) => {
+            nav(module);
+            if (migration && (module === "store" || module === "entry"))
+              setGuidedImport(module);
+          }}
           forms={
             env === "Production"
               ? rows.filter((r) => r.kind === "form" && r.published)
@@ -413,6 +421,7 @@ export default function Modules({
       ) : tab === "store" ? (
         <Store
           technical={owner}
+          guidedImport={guidedImport === "store"}
           key={site.id + env}
           api={api}
           site={site}
@@ -714,6 +723,23 @@ export default function Modules({
               </button>
             )}
           </div>
+          {kind === "entry" && writer && (
+            <ContentImporter
+              key={site.id + env}
+              api={api}
+              site={site.id}
+              env={env}
+              slugs={items.flatMap((item) =>
+                typeof item.data.slug === "string" ? [item.data.slug] : [],
+              )}
+              lock={wait}
+              guided={guidedImport === "entry"}
+              onImported={(count) => {
+                say(count + " content entries saved as drafts.");
+                reload((value) => value + 1);
+              }}
+            />
+          )}
           {kind === "key" && (
             <p>
               Server use only · Scoped to this website and environment

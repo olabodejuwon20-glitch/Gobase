@@ -34,6 +34,15 @@ Use **Client admin** for a manager who needs to handle the site's content and op
 - **Agency handoff.** Register each client site in your workspace and share a separate admin link and invitation for each one. GoBase applies permissions per website.
 - **Order emails.** In **Store → Order emails**, choose a recipient for store notifications and whether customers receive a confirmation. Live sending requires a verified Resend sender and server-side worker configuration.
 
+## Move an existing website
+
+Open **Integrations → Quick start** and choose what access you have. GoBase shows the relevant SDK, builder embed, or available connector path. With only the public URL, prepare the workspace and share the instructions with someone who can authorize or edit the site.
+
+- Use **Migrate products** to open the guided catalog importer with draft-only saving. Export the original data from your previous system or ask its owner for a copy. Review missing images and duplicate rows before continuing.
+- Use **Migrate content** to import a CSV or a JSON array with `title`, `slug`, and `body` fields. Each batch can contain up to 500 entries and be up to 1 MB. GoBase skips existing slugs in the selected website and environment, and saves valid entries as drafts. Use the sample CSV in the importer. Move images and original layouts separately.
+- Recreate form fields in GoBase. Keep past submissions in their original system. For collections, define fields before adding records through the dashboard or REST API.
+- Use **Test connection** and the website checklist on a test site. The public feeds read published records in the site's Production environment. Use a separate staging project or test site for public endpoint and order checks. After checking your preview, make the final switch in your host or builder and share the private admin link with the owner.
+
 ## Connect a frontend
 
 The browser SDK uses a public website ID. In this example, replace the IDs with the values from the site's Integration Center and add a container with `id="enquiry"` on the page.
