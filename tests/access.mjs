@@ -510,4 +510,21 @@ const pending = (await rows(invite.replace("1@", "audit@")))[0].id;
 await rows(`update access set role='Content editor' where id='${pending}'`);
 assert.equal((await rows("select * from activity_log where operation='Role changed from Viewer to Content editor'")).length, 1);
 console.log("Private table protection and role audit passed");
+await db.exec(`reset role;
+  create table auth.mfa_factors(user_id uuid, status text);
+  create function auth.jwt() returns jsonb language sql stable as $$
+    select jsonb_build_object('aal', current_setting('test.aal', true))
+  $$;`);
+await db.exec(readFileSync("supabase/migrations/20261220131923_v1_mfa.sql", "utf8"));
+await login(0);
+await db.exec("set test.aal='aal1'");
+assert.ok((await rows("select id from workspaces")).length);
+await db.exec(`reset role; insert into auth.mfa_factors values ('${ids[0]}','verified')`);
+await login(0);
+assert.deepEqual(await rows("select id from workspaces"), []);
+assert.deepEqual(await rows("select id from sites"), []);
+await assert.rejects(rows("insert into workspaces(name) values ('Restricted')"), { code: "42501" });
+await db.exec("set test.aal='aal2'");
+assert.ok((await rows("select id from workspaces")).length);
+console.log("MFA enrollment, restricted access and elevated session passed");
 await db.close();

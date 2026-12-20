@@ -1,4 +1,5 @@
 "use client";
+import { Authenticator, needsCode } from "./mfa";
 import { useEffect, useState, useRef, FormEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -30,6 +31,9 @@ import Setup from "./setup";
 import Modules from "./modules";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
   key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+// Supabase may consume the recovery fragment before React subscribes.
+const recoveryLink = typeof window !== "undefined" &&
+  new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery";
 const api = url && key ? createClient(url, key) : null;
 type Site = {
   id: string;
@@ -229,19 +233,28 @@ export default function Home() {
         ]
       : []),
   ];
+  const recovery = useRef(recoveryLink);
   const lastUser = useRef("");
   const version = useRef(0);
+  const [challenge, challengeUser] = useState(false);
   async function refresh() {
     const request = ++version.current;
     if (!api) return;
     const auth = await api.auth.getSession(),
       me = auth.data.session?.user;
     if (request !== version.current) return;
-    if (!me) {
+    const required = !!me && await needsCode(api);
+    if (request !== version.current) return;
+    challengeUser(required);
+    if (required || !me) {
       user("");
       identify("");
       set(empty);
       return;
+    }
+    if (recovery.current) {
+      recovery.current = false;
+      popup("Change password");
     }
     const [a, b, c, logs] = await Promise.all([
       ...["workspaces", "sites", "access"].map((x) => api.from(x).select("*")),
@@ -329,8 +342,11 @@ export default function Home() {
       }
     }
     const subscription = api?.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY")
+      if (event === "PASSWORD_RECOVERY") {
+        recovery.current = true;
         setTimeout(() => popup("Change password"), 0);
+      }
+      if (event === "SIGNED_OUT") recovery.current = false;
       if (
         event === "SIGNED_OUT" ||
         (event === "SIGNED_IN" && session?.user.id !== lastUser.current)
@@ -361,11 +377,11 @@ export default function Home() {
   }, []);
   useEffect(() => {
     const element = dialog.current;
-    if (!ready || !element) return;
+    if (challenge || !ready || !element) return;
     // Recovery can set the modal before the initial session refresh mounts the dialog.
     if (modal && !element.open) element.showModal();
     else if (!modal && element.open) element.close();
-  }, [modal, ready]);
+  }, [modal, ready, challenge]);
   const [visit, revisit] = useState(0);
   useEffect(() => {
     if (!uid || !data.workspaces.length) return;
@@ -671,6 +687,14 @@ export default function Home() {
       wait(false);
     }
   }
+  if (challenge && api)
+    return (
+      <main className="portal studio">
+        <Authenticator api={api} challenge done={async () => {
+          await refresh();
+        }} />
+      </main>
+    );
   if (!ready) return <main>Loading GoBase…</main>;
   const action = (title: string, icon?: React.ReactNode) => (
     <button
@@ -1443,6 +1467,7 @@ export default function Home() {
         {modal === "Account" && (
           <>
             <p>{account}</p>
+            {api && <Authenticator api={api} />}
             {api && action("Change password")}
             {api ? (
               action("Sign out")

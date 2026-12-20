@@ -19,6 +19,8 @@ psql_source() { docker exec -i "$source_db" psql -U postgres -q -v ON_ERROR_STOP
 psql_target() { docker exec -i "$target_db" psql -U postgres -q -v ON_ERROR_STOP=1 "$@"; }
 psql_source <<'SQL'
 create schema auth;
+create table auth.mfa_factors(user_id uuid, status text);
+create function auth.jwt() returns jsonb language sql stable as $$ select '{"aal":"aal1"}'::jsonb $$;
 create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid',true),'')::uuid $$;
 grant usage on schema auth to authenticated;

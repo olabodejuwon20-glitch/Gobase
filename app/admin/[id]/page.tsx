@@ -1,4 +1,5 @@
 "use client";
+import { Authenticator, needsCode } from "../../mfa";
 import { use, useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import Modules from "../../modules";
@@ -24,13 +25,16 @@ export default function Portal({
     [register, signup] = useState(false),
     [code, setCode] = useState(""),
     [tab, setTab] = useState("home");
+  const [challenge, challengeUser] = useState(false);
   async function refresh() {
     if (!api) throw Error("Connect Supabase first.");
     const {
       data: { session },
     } = await api.auth.getSession();
     setEmail(session?.user.email || "");
-    if (!session) {
+    const required = !!session && await needsCode(api);
+    challengeUser(required);
+    if (!session || required) {
       open(undefined);
       return;
     }
@@ -98,6 +102,7 @@ export default function Portal({
       wait(false);
     }
   }
+  if (challenge && api) return <main className="portal studio"><Authenticator api={api} challenge done={() => run(async()=>{})} /></main>;
   if (!ready) return <main>Opening website…</main>;
   return (
     <main className="portal studio">
@@ -107,6 +112,7 @@ export default function Portal({
         </strong>
         {email && (
           <>
+            <Authenticator api={api!} />
             <span>
               {email}
               <small>{site ? role : "Invitation required"}</small>

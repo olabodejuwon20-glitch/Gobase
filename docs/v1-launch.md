@@ -38,3 +38,12 @@
 - Browser upload checks now compare declared types with JPEG, PNG and WebP signatures across media, product photos and imports. Storage still enforces size and MIME restrictions. Server-side image decoding remains open.
 - The production dependency audit reported zero known issues at review time. Local monitoring tests passed. A synthetic PostgreSQL 16 restore passed with submission, media and policy checks.
 - Pending work includes MFA enrollment and recovery, email ownership verification for public signup, audit request identifiers and failure reporting, scheduled alerts, retention decisions, production recovery rehearsal and independent review. Keep release approval pending.
+
+## Authenticator rollout
+
+Local Supabase passed enrollment, invalid and valid codes on both routes, email recovery with a second factor, removal, and password-only login after removal. The database suite, synthetic restore and Next.js build passed.
+
+- Enable TOTP enrollment and verification in Supabase Auth for the intended environment before offering setup. Apply the private controls and MFA migrations in order. Rehearse on staging with synthetic accounts first.
+- An owner can select Account → Two-factor authentication. A client can use the same control on the website admin page. Scan the QR code in an authenticator and verify a six-digit code. A verified authenticator is required on subsequent password sign-ins. Keep a secure backup of the authenticator before switching devices.
+- Test both sign-in routes, an incorrect code, recovery by email and authenticator removal. Confirm existing accounts without factors retain access and a password-only session for an enrolled user has no private rows. Public SDK feeds and standalone API keys have separate access rules.
+- Lost-device recovery needs a documented identity verification and escalation process before public rollout. Password reset alone cannot replace a lost authenticator. Keep the MFA-capable sign-in UI available for enrolled users during rollback.
