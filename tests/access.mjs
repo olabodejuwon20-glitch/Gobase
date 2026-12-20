@@ -572,4 +572,43 @@ assert.equal(await purge("Production"), 0);
 await login(1);
 assert.equal((await rows("delete from account_deletion_requests returning account")).length,1);
 console.log("Private deletion requests, cancellation and scoped enquiry cleanup passed");
+
+// Recheck tenant boundaries with every current migration loaded.
+await login(0);
+await db.exec("set test.aal='aal2'");
+await db.exec(`insert into items(site,env,kind,title,data) values
+ ('${other}','Production','entry','Private tenant content','{"slug":"private"}')`);
+await db.exec(`reset role;
+ grant usage on schema storage to authenticated;
+ grant select,insert,update,delete on storage.objects to authenticated;
+ insert into storage.objects values ('gobase','${other}/private.png');`);
+for (const role of ['Viewer', 'Content editor', 'Client admin']) {
+  await login(0);
+  await db.exec(`delete from access where site='${site}';
+    insert into access(site,email,role) values ('${site}','1@example.org','${role}')`);
+  await db.exec(`reset role; update access set member='${ids[1]}' where site='${site}'`);
+  await login(1);
+  assert.equal((await rows(`select id from sites where id='${site}'`)).length, 1);
+  for (const table of ['items','products','store_orders','store_email_settings']) {
+    assert.deepEqual(await rows(`select * from ${table} where site='${other}'`), []);
+    try {
+      assert.deepEqual(await rows(`delete from ${table} where site='${other}' returning *`), []);
+    } catch (error) { assert.equal(error.code, '42501'); }
+  }
+  assert.deepEqual(await rows(`select * from sites where id='${other}'`), []);
+  assert.deepEqual(await rows("select * from items where kind='key'"), []);
+  assert.deepEqual(await rows("select * from storage.objects"), []);
+  assert.deepEqual(await rows(`update items set title='Unauthorized' where site='${other}' returning id`), []);
+  await assert.rejects(rows(`insert into items(site,env,kind,title,data) values ('${other}','Production','entry','Unauthorized','{"slug":"blocked"}')`));
+  await assert.rejects(rows(`insert into storage.objects values ('gobase','${other}/blocked.png')`));
+  await login(0);
+  await db.exec(`delete from access where site='${site}'`);
+  await login(1);
+  assert.deepEqual(await rows("select * from sites"), []);
+  assert.deepEqual(await rows("select * from items"), []);
+  assert.deepEqual(await rows("select * from products"), []);
+  assert.deepEqual(await rows("select * from store_orders"), []);
+  console.log(role + " cross-site reads, writes, private files, keys and revocation passed");
+}
 await db.close();
+
