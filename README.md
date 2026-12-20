@@ -102,4 +102,4 @@ npm test
 npm run build
 ```
 
-The tests cover database policies and feature behavior, including collections, team access, and form limits. See the [pilot readiness runbook](docs/pilot-release.md) for private media policy, deployment checks, and the backup and restore procedure.
+The tests cover database policies and feature behavior, including collections, team access, and form limits. See the [pilot readiness runbook](docs/pilot-release.md) for private media policy, deployment checks, and the backup and restore procedure. See the [GoBase backlog](docs/backlog.md) for blocked work, release checks, and deferred builds.
