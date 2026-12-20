@@ -78,6 +78,8 @@ export function Landing({
         <nav aria-label="Main navigation">
           <a href="#how-it-works">How it works</a>
           <a href="#who-its-for">Who it’s for</a>
+          <a href="#developers">Developers</a>
+          <a href="/roadmap">Roadmap</a>
           <a href="#sign-in">Sign in</a>
           <button type="button" onClick={onCreate}>
             Get started <ArrowRight aria-hidden="true" />
@@ -91,20 +93,20 @@ export function Landing({
               ONE WORKSPACE. ALL YOUR WEBSITES. <span />
             </div>
             <h1>
-              One workspace.
+              Build the website.
               <br />
-              <em>All your websites.</em>
+              <em>We handle the backend.</em>
             </h1>
             <p className={styles.lead}>
-              Connect your existing website and manage what happens behind it.
-              Content, products, forms and client access come together in
-              GoBase.
+              Connect an existing website, manage its content and customer
+              requests, then give your client a dashboard of their own. No
+              source upload required.
             </p>
             <div className={styles.actions}>
               <button type="button" onClick={onCreate}>
                 Create your workspace <ArrowRight aria-hidden="true" />
               </button>
-              <a href="#how-it-works">See how it works</a>
+              <a href="#how-it-works">See the three steps</a>
             </div>
             <div className={styles.selector}>
               <span>I’m a</span>
@@ -125,8 +127,9 @@ export function Landing({
           </div>
           <div
             className={styles.visual}
-            aria-label="Example GoBase website dashboard"
+            aria-label="Illustrative GoBase website dashboard"
           >
+            <span className={styles.demoLabel}>Illustrative dashboard preview</span>
             <div className={styles.mockTop}>
               <span className={styles.mockBrand}>
                 <BrandMark /> gobase<span className={styles.dot}>.</span>
@@ -242,6 +245,30 @@ export function Landing({
             ))}
           </div>
         </section>
+        <section className={styles.developer} id="developers">
+          <div>
+            <span className={styles.kicker}>FOR DEVELOPERS</span>
+            <h2>Connect the site you already built.</h2>
+            <p>Register a website, copy its public site ID, and fetch managed content from your frontend. Keep your hosting, design and source code where they are.</p>
+            <a href="#how-it-works">See the connection flow <ArrowRight aria-hidden="true" /></a>
+          </div>
+          <div className={styles.codePanel} aria-label="Example GoBase browser SDK integration">
+            <div><span>Browser SDK</span><span>Example code</span></div>
+            <pre><code>{`import { createClient } from "https://gobase-silk.vercel.app/gobase.js";
+
+const site = createClient("YOUR_PUBLIC_SITE_ID");
+const products = await site.products();
+
+// Render products in your own website design.`}</code></pre>
+            <p>Public site IDs are safe for read access. Keep private credentials on your server.</p>
+          </div>
+        </section>
+        <section className={styles.roadmapTeaser}>
+          <span className={styles.kicker}>WHAT COMES NEXT</span>
+          <h2>A bigger platform is taking shape.</h2>
+          <p>Payments, AI assistance, deeper integrations and visual editing are on the product roadmap. Explore the full plan with each capability clearly marked by status.</p>
+          <a href="/roadmap">Explore the product roadmap <ArrowRight aria-hidden="true" /></a>
+        </section>
         <section className={styles.entry} id="sign-in">
           <div>
             <span className={styles.kicker}>START WITH YOUR WEBSITE</span>
@@ -263,6 +290,7 @@ export function Landing({
         </span>
         <p>One workspace. All your websites.</p>
         <nav aria-label="Footer">
+          <a href="/roadmap">Roadmap</a>
           <a href="/support">Support</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>

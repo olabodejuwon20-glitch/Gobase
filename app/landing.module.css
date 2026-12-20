@@ -12,6 +12,93 @@
 .footer {
   padding-inline: max(5vw, calc((100vw - 1280px) / 2));
 }
+.demoLabel {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 8px 15px;
+  color: #e5e0f9;
+  font-size: 12px;
+  font-weight: 700;
+}
+.developer,
+.roadmapTeaser {
+  padding: 88px max(5vw, calc((100vw - 1280px) / 2));
+}
+.developer {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  align-items: center;
+  gap: 7vw;
+  background: #fff;
+}
+.developer h2,
+.roadmapTeaser h2 {
+  font-size: clamp(32px, 3.4vw, 52px);
+  line-height: 1.14;
+  letter-spacing: -0.05em;
+  margin: 14px 0;
+}
+.developer p,
+.roadmapTeaser p {
+  color: #56657a;
+  line-height: 1.65;
+  max-width: 650px;
+}
+.developer a,
+.roadmapTeaser a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #5234a0;
+  font-weight: 750;
+  text-decoration: none;
+  margin-top: 12px;
+}
+.developer a:hover,
+.roadmapTeaser a:hover { text-decoration: underline; }
+.developer a svg,
+.roadmapTeaser a svg { width: 17px; height: 17px; }
+.codePanel {
+  min-width: 0;
+  background: #102638;
+  border-radius: 20px;
+  color: #f0f4fa;
+  box-shadow: 0 24px 55px #10263829;
+  overflow: hidden;
+}
+.codePanel > div {
+  padding: 17px 22px;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff27;
+  color: #bdebdc;
+  font-size: 13px;
+}
+.codePanel pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 24px 22px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.codePanel p {
+  border-top: 1px solid #ffffff27;
+  color: #cbd7df;
+  font-size: 12px;
+  margin: 0;
+  padding: 15px 22px;
+}
+.roadmapTeaser {
+  background: #f1ebff;
+}
+.roadmapTeaser p { max-width: 760px; }
+@media (max-width: 900px) {
+  .developer { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .developer, .roadmapTeaser { padding-block: 64px; }
+  .codePanel pre { font-size: 11px; }
+}
 .header {
   height: 86px;
   display: flex;
