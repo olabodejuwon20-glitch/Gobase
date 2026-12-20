@@ -1,4 +1,5 @@
 "use client";
+import { Landing, SetupGuide } from "./landing";
 import { PublicLinks } from "./public-links";
 import { Privacy } from "./privacy";
 import { Authenticator, needsCode } from "./mfa";
@@ -875,33 +876,35 @@ export default function Home() {
   return (
     <div className={slim ? "slim" : ""}>
       {!account ? (
-        <form className="login" onSubmit={submit}>
-          <h1>GoBase</h1>
-          <p>Sign in to manage your websites.</p>
-          {login}
-          <button className="primary" disabled={busy}>
-            Sign in
-          </button>
-          <button type="button" onClick={() => popup("Create account")}>
-            Create account
-          </button>
-          {api && (
-            <button type="button" onClick={() => popup("Reset password")}>
-              Forgot password?
+        <Landing mode={mode} choose={choose}>
+          <form className="login" onSubmit={submit}>
+            <h2>Welcome back</h2>
+            <p>Sign in to manage your websites.</p>
+            {login}
+            <button className="primary" disabled={busy}>
+              Sign in
             </button>
-          )}
-          {!modal && alerts}
-          {(requiresConfirmation || pendingEmail) && (
-            <button
-              type="button"
-              className="link"
-              onClick={() => popup("Resend confirmation")}
-            >
-              Resend confirmation
+            <button type="button" onClick={() => popup("Create account")}>
+              Create account
             </button>
-          )}
-          <PublicLinks />
-        </form>
+            {api && (
+              <button type="button" onClick={() => popup("Reset password")}>
+                Forgot password?
+              </button>
+            )}
+            {!modal && alerts}
+            {(requiresConfirmation || pendingEmail) && (
+              <button
+                type="button"
+                className="link"
+                onClick={() => popup("Resend confirmation")}
+              >
+                Resend confirmation
+              </button>
+            )}
+            <PublicLinks />
+          </form>
+        </Landing>
       ) : (
         <>
           {drawer && (
@@ -1028,6 +1031,7 @@ export default function Home() {
                     website with an invitation code.
                   </p>
                   {api && <ModePicker value={mode} onSelect={choose} />}
+                  {api && <SetupGuide mode={mode} />}
                   {action("Create workspace")}
                   {api && action("Join website")}
                 </section>

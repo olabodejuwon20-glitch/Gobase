@@ -4,6 +4,8 @@
 
 ## Already demonstrated
 
+- [x] Local v1 landing page and onboarding passed fresh signup and workspace creation for business owners, developers and agencies with local Supabase auto-confirm enabled. The selection carries through the current page session. Recheck after any email redirect. Browser checks covered 360px and 1280px widths, policy links and both simulated confirmation settings. No external email was sent.
+
 - [x] Candidate `054d437` passed the access suite, three import tests and the Next.js production build with staging configuration.
 
 - [x] Hosted signup, login, password recovery and Collections REST passed earlier pilot checks. Public inbox delivery is still open below.

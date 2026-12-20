@@ -1,0 +1,97 @@
+.landing {
+  display: grid;
+  grid-template-columns: minmax(0, 590px) minmax(340px, 420px);
+  align-items: center;
+  justify-content: center;
+  gap: 6vw;
+  min-height: 100svh;
+  padding: 56px 5vw;
+  background:
+    repeating-radial-gradient(
+      ellipse at 98% 123%,
+      transparent 0 32px,
+      #8effda13 33px 34px,
+      transparent 35px 47px
+    ),
+    radial-gradient(ellipse at bottom right, #11846b, transparent 66%), #082f2b;
+}
+.pitch {
+  color: white;
+}
+.pitch strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  letter-spacing: -1px;
+  margin-bottom: 64px;
+}
+.pitch svg {
+  color: #90f5cd;
+  width: 30px;
+  height: 30px;
+}
+.pitch h1 {
+  font-size: clamp(44px, 5vw, 74px);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.pitch span {
+  color: #90f5cd;
+}
+.pitch p {
+  max-width: 490px;
+  color: #d9f3eb;
+  font-size: 17px;
+  margin: 24px 0 36px;
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.options button {
+  border: 1px solid #ffffff55;
+  border-radius: 24px;
+}
+.options button:hover,
+.options button[aria-pressed="true"] {
+  background: #90f5cd;
+  color: #082f2b;
+}
+.options button:focus-visible {
+  outline-color: white;
+}
+.pitch p:last-child {
+  font-size: 15px;
+  min-height: 4.5em;
+  margin: 16px 0 0;
+}
+.landing form {
+  margin: 0;
+  width: 100%;
+  padding: clamp(20px, 3vw, 36px);
+  box-shadow: 0 24px 60px #04201c44;
+}
+@media (max-width: 840px) {
+  .landing {
+    grid-template-columns: minmax(0, 500px);
+    gap: 24px;
+    padding: 30px 5vw;
+  }
+  .pitch strong {
+    margin-bottom: 24px;
+  }
+  .pitch h1 {
+    font-size: clamp(32px, 9vw, 46px);
+  }
+  .pitch p {
+    margin: 16px 0;
+    font-size: 15px;
+  }
+  .options button {
+    font-size: 13px;
+    padding: 10px 8px;
+  }
+}
