@@ -1,4 +1,14 @@
 {
   "framework": "nextjs",
-  "crons": [{ "path": "/api/jobs/order-email", "schedule": "0 5 * * *" }]
+  "crons": [
+    {
+      "path": "/api/jobs/order-email",
+      "schedule": "0 5 * * *"
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "staging/self-service-connection": false
+    }
+  }
 }

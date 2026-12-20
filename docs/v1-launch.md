@@ -78,3 +78,11 @@ Website owners can preview a batch of up to 500 enquiries by website, environmen
 ## Additional local tenant isolation evidence
 
 The access suite passes with the final loaded policies for Viewer, Content editor and Client admin. Each role can see its assigned site and cannot select another site's private records, modify its entries, delete its data or insert files into its private media path. API key rows remain hidden. Removing membership immediately removes database access to sites, items, products and orders. These are local PGlite policy checks with synthetic identities and storage tables. They do not verify hosted Storage delivery, existing signed URLs, deployed HTTP routes or production migration parity. REL-06 remains open for those checks.
+
+## Hosted verification before staging push
+
+Read-only REST checks using existing QA accounts passed against production. The client had one assigned site and could not read items, products, orders, invitations or email settings for five unassigned sites. Private storage listings for those sites were empty or denied. Anonymous private-table reads were denied. The gobase bucket is private and catalog images are public by design.
+
+The live password recovery form requests a redirect to https://gobase-silk.vercel.app. The request was intercepted before sending email. An unknown admin URL showed the website sign-in screen without exposing website data. Actual email-link completion and Supabase redirect allowlist validation remain pending. This check does not replace tests for every hosted role, writes, revocation or signed URL expiry.
+
+Vercel reports main as the production branch and production commit cd2412ffb0035354935a7f9a7f1b9110f1f53c34. Production still runs older database policies. Local security migrations are not deployed by this verification. Automatic Vercel deployment is disabled for staging/self-service-connection in vercel.json so this branch can be stored on GitHub without launching it.
