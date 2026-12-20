@@ -547,4 +547,29 @@ await rows(`delete from access where site='${site}'`);
 await login(1);
 assert.equal(await canProcess("gobase"), false);
 console.log("Image permissions, MFA, and revocation passed");
+await db.exec("reset role");
+await db.exec(readFileSync("supabase/migrations/20261220142646_account_privacy.sql", "utf8"));
+await db.exec("alter table items disable trigger check_item");
+await db.exec(`update items set updated=now()-interval '100 days' where kind='submission' and site='${site}'`);
+await db.exec("alter table items enable trigger check_item");
+await login(1);
+await rows("insert into account_deletion_requests(account) values(auth.uid())");
+await assert.rejects(rows(`insert into account_deletion_requests(account) values('${ids[2]}')`));
+const preview = () => rows(`select review_enquiries('${site}','Production',90) as result`);
+await assert.rejects(preview());
+await login(0);
+assert.deepEqual(await rows("select * from account_deletion_requests"), []);
+assert.deepEqual(await rows("delete from account_deletion_requests returning account"), []);
+const reviewed = (await preview())[0].result.ids;
+assert.ok(reviewed.length);
+const purge = async (stage) => (await db.query(
+  "select review_enquiries($1,$2,90,$3::uuid[]) as result",
+  [site, stage, reviewed],
+)).rows[0].result.removed;
+assert.equal(await purge("Staging"), 0);
+assert.equal(await purge("Production"), reviewed.length);
+assert.equal(await purge("Production"), 0);
+await login(1);
+assert.equal((await rows("delete from account_deletion_requests returning account")).length,1);
+console.log("Private deletion requests, cancellation and scoped enquiry cleanup passed");
 await db.close();

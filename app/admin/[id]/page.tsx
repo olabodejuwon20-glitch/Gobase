@@ -1,4 +1,5 @@
 "use client";
+import { Privacy } from "../../privacy";
 import { Authenticator, needsCode } from "../../mfa";
 import { use, useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
@@ -134,6 +135,7 @@ export default function Portal({
           </>
         )}
       </div>
+      {email && api && <Privacy key={email} api={api} />}
       {error && <p role="alert">{error}</p>}
       {site && api ? (
         <Modules

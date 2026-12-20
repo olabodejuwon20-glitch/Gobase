@@ -1,4 +1,5 @@
 "use client";
+import { Privacy } from "./privacy";
 import { Authenticator, needsCode } from "./mfa";
 import { useEffect, useState, useRef, FormEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
@@ -1468,6 +1469,7 @@ export default function Home() {
           <>
             <p>{account}</p>
             {api && <Authenticator api={api} />}
+            {api && <Privacy key={uid} api={api} />}
             {api && action("Change password")}
             {api ? (
               action("Sign out")

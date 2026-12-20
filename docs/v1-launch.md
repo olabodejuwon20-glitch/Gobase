@@ -59,3 +59,11 @@ Local Supabase passed enrollment, invalid and valid codes on both routes, email 
 - Configure the matching server-only Supabase secret in each deployment environment. Coordinate the validated images migration with the updated app during a short upload pause. Older clients must refresh because direct writes to the final buckets are blocked. Roll back to a compatible uploader if needed.
 - Verify manual and imported images on staging. New still images are limited to 5 MiB before and after processing and 32 megapixels. Existing images are untouched. Catalog images remain public by URL. Private media requires authorized access.
 - The private inbox holds originals until processing. The server removes the source after downloading it and the client retries cleanup. Interrupted transfers can leave private objects. Agree on a retention interval and schedule cleanup via the Storage API before public rollout.
+
+## Account privacy and retention
+
+Apply the account privacy migration after the MFA migration. On staging, open Account → Data and privacy and repeat the export, deletion request and cancellation checks with a test owner and a client. Account JSON covers the signed-in identity, owned workspace names and IDs, accepted roles and the deletion request timestamp. Handle broader personal data requests separately.
+
+Before public signup, assign an operator and a review interval for the restricted Supabase account_deletion_requests table. Confirm identity through an approved channel, offer export and resolve owned workspaces and Storage ownership. Check pending invitations, retained records, audit history and backups. Recheck cancellation immediately before fulfilling an approved request through Supabase Auth. Deleting the identity removes accepted memberships and its queue entry. Owned workspaces block deletion. Confirm completion and record any legally required retention separately.
+
+Website owners can preview a batch of up to 500 enquiries by website, environment and age, then explicitly remove it. Check the business retention policy and any holds first. Cleanup is manual. Orders, activity logs, backups and temporary files need separate retention decisions. Review residual personal data in those systems before reporting erasure.
