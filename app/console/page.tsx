@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { Authenticator, needsCode } from "../mfa";
 import { ArrowRight } from "lucide-react";
+import { Helpdesk } from "../helpdesk";
 import s from "./console.module.css";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
   key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -129,7 +130,9 @@ export default function Console() {
       const { data: result, error } = await api.rpc("founder_snapshot");
       if (id !== version.current) return;
       if (error || !result) {
-        status("Restricted access");
+        status(
+          error?.code === "42501" ? "Access denied" : "Metrics unavailable",
+        );
         return;
       }
       if (result.challenge) {
@@ -229,6 +232,9 @@ export default function Console() {
               )}
               <a href="/#sign-in">Go to GoBase sign-in</a>{" "}
               <button onClick={check}>Check access</button>
+              {state === "Access denied" && (
+                <button onClick={exit}>Sign out and switch account</button>
+              )}
             </>
           )}
         </div>
@@ -259,6 +265,7 @@ function Dashboard({
     [drawer, show] = useState(false);
   function open(name: string) {
     toggle(false);
+    note("");
     view(null);
     choose("");
     show(false);
@@ -274,6 +281,67 @@ function Dashboard({
     order("");
     flip(false);
   }
+  const [ops, update] = useState<Ops | null>(null),
+    [action, request] = useState<Action | null>(null),
+    [feedback, note] = useState(""),
+    [offline, failed] = useState(false);
+  async function reload() {
+    const response = await api?.rpc("console_operations");
+    if (response?.error || !response?.data) {
+      failed(true);
+      return;
+    }
+    failed(false);
+    update(response.data);
+  }
+  useEffect(() => {
+    void reload();
+  }, []);
+  const feature = ops?.directories["Feature controls"]?.find(
+    (r) => r.name === "Morning briefing",
+  );
+  const toggleFeature = (row: Row) =>
+    request({
+      cmd: row.status === "Paused" ? "Enable" : "Disable",
+      choice: String(row.name),
+    });
+  const schedule = (
+    <>
+      <div className={s.dark}>
+        <small>✦　ADMIN AI　 /　 FOUNDER</small>
+        <h2>Morning briefing</h2>
+        <p>
+          Every day at 08.00 WAT · Founder inbox only. Summarise registrations,
+          websites, unresolved tickets and unsent emails.
+        </p>
+        <small>
+          {feature?.status ?? "Checking schedule"}　/　30 days of history
+        </small>
+      </div>
+      {[
+        "Preview briefing",
+        "Review data access",
+        feature?.status === "Paused" ? "Resume schedule" : "Pause schedule",
+        "Briefing archive",
+      ].map((label, i) => (
+        <button
+          className={s.suggestion}
+          key={label}
+          disabled={!feature}
+          onClick={() => {
+            if (i === 0) tab("Platform report");
+            if (i === 1) tab("AI permissions");
+            if (i === 2 && feature) toggleFeature(feature);
+            if (i === 3) open("Briefings");
+          }}
+        >
+          <i className={s.avatar}>0{i + 1}</i>
+          {label}
+          <strong>→</strong>
+        </button>
+      ))}
+    </>
+  );
   const ai = page === "Admin AI";
   const extras: Record<string, Row[]> = {
     "Platform health": [
@@ -297,12 +365,16 @@ function Dashboard({
       { role: "Founder", session: "Verified", authentication: "Two-factor" },
     ],
     Alerts: [
+      { queue: "Support", waiting: ops?.tickets ?? "—" },
       { queue: "Email delivery", waiting: d.pending },
       { queue: "Privacy requests", waiting: d.reviews },
     ],
   };
-  const source = d.directories[page] || extras[page] || [],
-    fields = Object.keys(source[0] || {}),
+  const source =
+      ops && page in ops.directories
+        ? ops.directories[page] || []
+        : d.directories[page] || extras[page] || [],
+    fields = Object.keys(source[0] || {}).filter((k) => !k.startsWith("_")),
     rows = source
       .filter((r) => !filter || r.status === filter)
       .filter((r) =>
@@ -321,7 +393,7 @@ function Dashboard({
     ["Users", d.users],
     ["Workspaces", d.workspaces],
     ["Websites", d.websites],
-    ["Email delivery", d.pending],
+    ["Support", ops?.tickets ?? 0],
   ];
   const report = page === "Platform report";
   return (
@@ -408,7 +480,11 @@ function Dashboard({
             {ai
               ? aiTab
               : detail
-                ? String(Object.values(detail)[0])
+                ? page === "Support"
+                  ? "Ticket #" + detail.ticket
+                  : page === "Recovery"
+                    ? "Restore rehearsal"
+                    : String(Object.values(detail)[0])
                 : labels[page] || page}
           </h1>
           {!ai && (
@@ -423,6 +499,26 @@ function Dashboard({
             </button>
           )}
         </div>
+        {offline && (
+          <div role="alert">
+            Operations unavailable. <button onClick={reload}>Retry</button>
+          </div>
+        )}
+        {feedback && <div role="status">{feedback}</div>}
+        {action && (
+          <ReviewChange
+            action={action}
+            close={() => request(null)}
+            finish={(value) => {
+              update(value);
+              note(action.cmd + " · Completed");
+              request(null);
+              view(null);
+              choose("");
+              skip(0);
+            }}
+          />
+        )}
         {drawer && (
           <Modal close={() => show(false)} drawer>
             <h2>Assistant</h2>
@@ -446,7 +542,12 @@ function Dashboard({
           </Modal>
         )}
         {page === "Admin AI" ? (
-          <Assistant open={open} current={aiTab} tab={tab} />
+          <Assistant
+            schedule={schedule}
+            open={open}
+            current={aiTab}
+            tab={tab}
+          />
         ) : report || page === "Overview" ? (
           <>
             <div className={s.grid}>
@@ -456,12 +557,14 @@ function Dashboard({
                   className={s.card}
                   onClick={() => open(label)}
                 >
-                  {label === "Email delivery" ? "Unsent emails" : label}
-                  <b>{n.toLocaleString()}</b>
+                  {label === "Support" ? "Open tickets" : label}
+                  <b>
+                    {label === "Support" && !ops ? "—" : n.toLocaleString()}
+                  </b>
                   <span>
                     {label === "Websites"
                       ? "+" + total + " this week"
-                      : label === "Email delivery"
+                      : label === "Support"
                         ? "Needs attention"
                         : "View " + label.toLowerCase() + " →"}
                   </span>
@@ -527,7 +630,7 @@ function Dashboard({
                   </button>
                 </>
               ) : (
-                ["Privacy requests", "Email delivery", "Audit log"].map(
+                ["Privacy requests", "Email delivery", "Support"].map(
                   (x, i) => (
                     <button
                       className={s.review}
@@ -540,7 +643,7 @@ function Dashboard({
                           [
                             d.reviews + " awaiting review",
                             d.pending + " unsent",
-                            "Recent activity",
+                            (ops?.tickets ?? "—") + " open tickets",
                           ][i]
                         }
                       </span>
@@ -555,25 +658,189 @@ function Dashboard({
           <>
             <div className={s.split}>
               <div className={s.card}>
-                <h2>{page} details</h2>
-                {Object.entries(detail).map(([k, value]) => (
-                  <p key={k} className={s.fact}>
-                    {k}　<strong>{value}</strong>
-                  </p>
-                ))}
+                <h2>
+                  {page === "Recovery"
+                    ? "Rehearsal checklist"
+                    : page === "Support"
+                      ? "Conversation"
+                      : page + " details"}
+                </h2>{" "}
+                {page === "Support" && (
+                  <Helpdesk
+                    client={api ?? undefined}
+                    id={String(detail._id)}
+                    changed={reload}
+                  />
+                )}
+                {page === "Recovery" && (
+                  <>
+                    <strong>Temporary tables only</strong>
+                    <p className={s.fact}>
+                      Create empty tables isolated from live websites
+                    </p>
+                    <p className={s.fact}>
+                      Check counts, unique domains and workspace references
+                    </p>
+                    <p className={s.fact}>
+                      Discard test data after the transaction
+                    </p>
+                  </>
+                )}
+                {page !== "Support" && page !== "Recovery" && (
+                  <>
+                    {Object.entries(detail)
+                      .filter(([key]) => !key.startsWith("_"))
+                      .map(([k, value]) => (
+                        <p key={k} className={s.fact}>
+                          {k}　<strong>{value}</strong>
+                        </p>
+                      ))}
+                  </>
+                )}
               </div>
               <div className={s.dark}>
                 <small>PLATFORM　 /　 ADMIN</small>
                 <h2>{page}</h2>
                 {fields.map((f, i) => (
                   <p className={s.fact} key={f}>
-                    0{i + 1}　 {f}
+                    0{i + 1}　 {f} · {detail[f]}
                   </p>
                 ))}
               </div>
             </div>
             <div className={s.card}>
               <button onClick={() => view(null)}>← Back to {page}</button>
+              {page === "Users" && detail._id && detail._role !== "Founder" && (
+                <>
+                  <button
+                    onClick={() =>
+                      request({
+                        cmd:
+                          detail.status === "Suspended"
+                            ? "Reactivate"
+                            : "Suspend",
+                        target: detail,
+                      })
+                    }
+                  >
+                    {detail.status === "Suspended"
+                      ? "Reactivate account"
+                      : "Review suspension"}
+                  </button>
+                  <button
+                    onClick={() =>
+                      request({
+                        cmd:
+                          detail._role === "Support"
+                            ? "Remove support"
+                            : "Grant support",
+                        target: detail,
+                      })
+                    }
+                  >
+                    {detail._role === "Support"
+                      ? "Remove support"
+                      : "Grant support access"}
+                  </button>
+                </>
+              )}
+              {page === "Users" && detail._id && (
+                <button
+                  onClick={() => {
+                    open("Workspaces");
+                    search(String(detail._id));
+                  }}
+                >
+                  Owned workspaces →
+                </button>
+              )}
+              {page === "Workspaces" && detail._id && (
+                <>
+                  <button
+                    onClick={() => {
+                      open("Members");
+                      search(String(detail._id));
+                    }}
+                  >
+                    Manage members →
+                  </button>
+                  <button
+                    onClick={() =>
+                      request({ cmd: "Rename workspace", target: detail })
+                    }
+                  >
+                    Rename workspace
+                  </button>
+                  <button
+                    onClick={() => {
+                      open("Websites");
+                      search(String(detail._id));
+                    }}
+                  >
+                    Browse websites →
+                  </button>
+                </>
+              )}
+              {page === "Members" && (
+                <>
+                  {["Viewer", "Client admin", "Content editor"]
+                    .filter((role) => role !== detail.role)
+                    .map((role) => (
+                      <button
+                        key={role}
+                        onClick={() =>
+                          request({
+                            cmd: "Change role",
+                            target: detail,
+                            choice: role,
+                          })
+                        }
+                      >
+                        Make {role}
+                      </button>
+                    ))}
+                  <button
+                    onClick={() =>
+                      request({ cmd: "Revoke access", target: detail })
+                    }
+                  >
+                    Revoke access
+                  </button>
+                </>
+              )}
+              {page === "Staff access" && detail.role === "Support" && (
+                <button
+                  onClick={() =>
+                    request({ cmd: "Remove support", target: detail })
+                  }
+                >
+                  Remove support
+                </button>
+              )}
+              {page === "Feature controls" && ops && (
+                <button onClick={() => toggleFeature(detail)}>
+                  {detail.status === "Paused" ? "Enable" : "Disable"}{" "}
+                  {detail.name}
+                </button>
+              )}
+              {page === "My account" && detail.status === "Other" && (
+                <button
+                  onClick={() =>
+                    request({ cmd: "Revoke session", target: detail })
+                  }
+                >
+                  Revoke session
+                </button>
+              )}
+              {page === "Recovery" && (
+                <button
+                  onClick={() =>
+                    request({ cmd: "Rehearse restore", target: detail })
+                  }
+                >
+                  Rehearse restore
+                </button>
+              )}
               {page === "Alerts" && (
                 <button onClick={() => open(String(detail.queue))}>
                   Open queue →
@@ -590,31 +857,41 @@ function Dashboard({
               {page === "Users"
                 ? "Manage platform membership and investigate access issues."
                 : page === "Recovery"
-                  ? "Backup status is not connected. Verify recovery points in Supabase before restoring."
+                  ? "Website and workspace configuration · Daily at 08.15 UTC · Seven-day retention. Rehearse in temporary tables. Full database and media recovery are separate."
                   : page === "Support"
-                    ? "Ticket intake is not connected. Review privacy requests separately."
+                    ? "Review requests from signed-in GoBase users. Replies stay in the ticket thread."
                     : page === "Integrations"
-                      ? "Registered connections by platform. Live sync status is unavailable."
+                      ? "Most recent production sync records. A missing record does not establish connection failure."
                       : "Review " +
                         page.toLowerCase() +
                         " and inspect individual records."}
             </div>
-            {source.length > 0 && (
+            {(source.length > 0 || page === "Support") && (
               <div className={s.metrics}>
-                {[
-                  [
-                    page,
-                    page === "Users"
-                      ? d.users
-                      : page === "Workspaces"
-                        ? d.workspaces
-                        : page === "Websites"
-                          ? d.websites
-                          : source.length,
-                  ],
-                  ["Matching", rows.length],
-                  ["Shown", Math.min(10, Math.max(rows.length - offset, 0))],
-                ].map(([name, n]) => (
+                {(page === "Support"
+                  ? [
+                      ["Open", ops?.tickets ?? 0],
+                      ["Urgent", ops?.urgent ?? 0],
+                      ["Resolved", ops?.resolved ?? 0],
+                    ]
+                  : [
+                      [
+                        page,
+                        page === "Users"
+                          ? d.users
+                          : page === "Workspaces"
+                            ? d.workspaces
+                            : page === "Websites"
+                              ? d.websites
+                              : source.length,
+                      ],
+                      ["Matching", rows.length],
+                      [
+                        "Shown",
+                        Math.min(10, Math.max(rows.length - offset, 0)),
+                      ],
+                    ]
+                ).map(([name, n]) => (
                   <div key={name}>
                     {name}
                     <b>{n}</b>
@@ -624,6 +901,48 @@ function Dashboard({
               </div>
             )}
             <div className={s.card}>
+              {page === "Recovery" && (
+                <button
+                  className={s.approve}
+                  onClick={() => request({ cmd: "Create snapshot" })}
+                >
+                  Create snapshot
+                </button>
+              )}
+              {page === "Audit log" && (
+                <button onClick={() => open("Operations")}>
+                  Administrator actions →
+                </button>
+              )}
+              {page === "Staff access" && (
+                <button onClick={() => open("Users")}>
+                  Manage access in Users →
+                </button>
+              )}
+              {page === "Settings" &&
+                ops?.directories["Feature controls"]
+                  ?.filter((x) => x.name === "Maintenance")
+                  .map((x) => (
+                    <button key="maintenance" onClick={() => toggleFeature(x)}>
+                      {x.status === "Paused"
+                        ? "Review maintenance"
+                        : "End maintenance"}
+                    </button>
+                  ))}
+              {page === "Settings" && (
+                <button onClick={() => open("Feature controls")}>
+                  Change platform controls →
+                </button>
+              )}
+              {page === "Support" && (
+                <button
+                  onClick={() => {
+                    void reload();
+                  }}
+                >
+                  Refresh tickets
+                </button>
+              )}
               {page === "Support" && (
                 <button onClick={() => open("Privacy requests")}>
                   Privacy requests →
@@ -775,11 +1094,13 @@ function Modal({
   );
 }
 function Assistant({
+  schedule,
   open,
   current,
   tab,
 }: {
   open: (page: string) => void;
+  schedule: React.ReactNode;
   current: string;
   tab: (page: string) => void;
 }) {
@@ -792,8 +1113,6 @@ function Assistant({
     [busy, wait] = useState(false);
   const home = current === "Command centre";
   const help: Record<string, string> = {
-    Schedules:
-      "Scheduled briefings are not enabled. Run a platform report on demand.",
     "AI permissions":
       "Only a verified founder can approve tasks. Email retries require a fresh authenticator code.",
     "Knowledge & memory":
@@ -941,6 +1260,8 @@ function Assistant({
                 ))
               : "No conversations in this session."}
           </div>
+        ) : current === "Schedules" ? (
+          schedule
         ) : help[current] ? (
           <div className={s.dark}>
             <small>✦　ADMIN AI</small>
@@ -970,7 +1291,8 @@ function Assistant({
           tools.selected) && <TaskPanel tools={tools} />}
       </div>
       <div className={s.card}>
-        <h2>Your workspace</h2>Founder　/　Live data
+        <h2>{home ? "Your workspace" : "Related tools"}</h2>Founder　/　Live
+        data
         {[
           "Alerts",
           "Schedules",
@@ -1219,5 +1541,175 @@ function TaskPanel({ tools }: { tools: ReturnType<typeof useTasks> }) {
         </div>
       ))}
     </div>
+  );
+}
+type Ops = {
+  directories: Snapshot["directories"];
+  tickets: number;
+  urgent: number;
+  resolved: number;
+};
+type Action = { cmd: string; target?: Row; choice?: string };
+function ReviewChange({
+  action,
+  finish,
+  close,
+}: {
+  action: Action;
+  finish: (ops: Ops) => void;
+  close: () => void;
+}) {
+  const { cmd, target, choice } = action;
+  const sensitive =
+    (cmd === "Enable" && choice === "Maintenance") ||
+    [
+      "Suspend",
+      "Reactivate",
+      "Remove support",
+      "Grant support",
+      "Rename workspace",
+      "Change role",
+      "Revoke access",
+      "Revoke session",
+    ].includes(cmd);
+  const [busy, set] = useState(false),
+    [error, fail] = useState("");
+  const info: Record<string, string> = {
+    Suspend:
+      "End all sessions and block this account from signing in. Website data is retained.",
+    Reactivate:
+      "Allow this account to sign in again. Old sessions remain revoked.",
+    "Grant support":
+      "Allow this account to read and reply to all GoBase support tickets with MFA. No access to the founder console.",
+    "Remove support": "Remove access to other customers’ tickets.",
+    "Rename workspace":
+      "The new name will be visible to its members. Website URLs will stay the same.",
+    "Change role": "Update permissions for this member on this website only.",
+    "Revoke access":
+      "Remove this member from the selected website. Their other websites remain unchanged.",
+    "Revoke session":
+      "Sign out this other session. Your current session stays active.",
+    "Create snapshot":
+      "Copy workspace names and website configuration to private storage in this database. Customer records, credentials and files are excluded.",
+    "Rehearse restore":
+      "Load this snapshot into empty temporary tables and check counts, unique domains and workspace references. Live websites stay unchanged.",
+  };
+  return (
+    <Modal close={close}>
+      <h2>
+        {cmd}{" "}
+        {choice || target?.account || target?.name || target?.session || ""}?
+      </h2>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!api || busy) return;
+          const form = new FormData(e.currentTarget);
+          set(true);
+          fail("");
+          try {
+            if (sensitive) {
+              const factor = (await api.auth.mfa.listFactors()).data?.totp[0];
+              if (
+                !factor ||
+                (
+                  await api.auth.mfa.challengeAndVerify({
+                    factorId: factor.id,
+                    code: String(form.get("code")),
+                  })
+                ).error
+              ) {
+                fail("Enter a fresh authenticator code.");
+                return;
+              }
+            }
+            const { data, error } = await api.rpc("console_operations", {
+              cmd,
+              target_id: target?._id ?? null,
+              choice: choice ?? form.get("value"),
+            });
+            if (error) throw error;
+            finish(data);
+          } catch {
+            fail("Change not confirmed. Refresh to check the current state.");
+          } finally {
+            set(false);
+          }
+        }}
+      >
+        <div className={s.card}>
+          <p>
+            {info[cmd] ||
+              (
+                {
+                  "Morning briefing":
+                    "Daily at 08.00 WAT. Reports stay inside this console. No email or external AI calls.",
+                  "AI analysis":
+                    "Controls whether questions can be sent to OpenRouter. Local tasks remain available.",
+                  "WordPress registration":
+                    "Controls new WordPress site registrations. Existing connections stay available.",
+                  Maintenance:
+                    "Pauses sign-in and registration in the workspace and client portal forms for 15 minutes. Notify users first. Active sessions, APIs and the founder console stay available.",
+                  "Ticket intake":
+                    "Controls new tickets. Existing threads remain accessible.",
+                } as Record<string, string>
+              )[choice || ""]}
+          </p>
+          {target?.domain && (
+            <p>
+              {target.account} · {target.domain} · {target.role}
+            </p>
+          )}
+          {target?._id && (
+            <p style={{ overflowWrap: "anywhere" }}>Reference　{target._id}</p>
+          )}
+          {cmd === "Rename workspace" && (
+            <label>
+              New name
+              <input
+                name="value"
+                required
+                maxLength={64}
+                defaultValue={target?.name}
+              />
+            </label>
+          )}
+          {sensitive && (
+            <label>
+              Verify your identity
+              <input
+                name="code"
+                className={s.otp}
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                required
+                autoComplete="one-time-code"
+              />
+            </label>
+          )}
+          {error && <p role="alert">{error}</p>}
+        </div>
+        <button
+          disabled={busy}
+          className={s.approve}
+          style={
+            ["Suspend", "Remove support", "Revoke session"].includes(cmd)
+              ? { background: "#ad4035" }
+              : {}
+          }
+        >
+          {busy ? "Verifying…" : "Confirm " + cmd.toLowerCase()}
+        </button>
+        <button
+          type="button"
+          className={s.cancel}
+          onClick={close}
+          disabled={busy}
+        >
+          Cancel
+        </button>
+      </form>
+    </Modal>
   );
 }

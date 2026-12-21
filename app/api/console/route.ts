@@ -20,6 +20,15 @@ export const POST = audited("console.report", async (request: Request) => {
   const { data, error } = await client.rpc("founder_snapshot");
   if (error || !data || data.challenge)
     return reply("Verify founder access.", 403);
+  const flags = await client.rpc("console_operations");
+  if (
+    flags.error ||
+    !flags.data?.directories?.["Feature controls"]?.some(
+      (row: { name: string; status: string }) =>
+        row.name === "AI analysis" && row.status === "Enabled",
+    )
+  )
+    return reply("AI analysis is paused.", 503);
   const key = process.env.GOBASE_ADMIN_OPENROUTER_KEY?.trim();
   if (!key)
     return reply(

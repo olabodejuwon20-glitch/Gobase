@@ -187,6 +187,8 @@ export default function Portal({
                     email: String(f.get("email")).trim(),
                     password: String(f.get("password")),
                   };
+                  if ((await api.rpc("dashboard_maintenance")).data === true)
+                    throw Error("Dashboard sign-in is paused for maintenance. Please retry in 15 minutes.");
                   const r = register
                     ? await api.auth.signUp({
                         ...credentials,

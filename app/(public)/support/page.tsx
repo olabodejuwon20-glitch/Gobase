@@ -1,3 +1,4 @@
+import {Helpdesk} from "../../helpdesk";
 export const metadata = { title: "Support | GoBase" };
 export default function Support() {
   const address = process.env.GOBASE_SUPPORT_EMAIL?.trim();
@@ -36,6 +37,7 @@ export default function Support() {
         must resolve ownership of shared sites before closing the account.
       </p>
       <h2 id="contact">Contact support</h2>
+      <Helpdesk />
       <p>
         For account access, privacy or security concerns, include the website
         domain, approximate time and any request ID. Keep passwords, API keys,

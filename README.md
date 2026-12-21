@@ -139,3 +139,37 @@ one deferred email. Task commands run locally in GoBase. Approvals are
 single-use, session-bound and expire in two minutes. Retry requires a new
 authenticator code. It advances eligibility for the next worker run and
 does not guarantee delivery. The task log shows the latest 30 entries.
+
+### Operating the founder console
+
+Use **Users** to review an account, suspend or reactivate it, or grant ticket
+support access. Staff use /support after MFA. They cannot use the founder console.
+Use **Workspaces → Manage members** to change or revoke an accepted site role.
+Account suspension blocks new sign-ins, removes sessions and denies protected
+database reads. A previously issued access token can remain valid on endpoints
+until it expires. Revoking a session prevents refresh.
+
+**Support** shows signed-in users’ private tickets. Support staff can reply,
+prioritise and resolve tickets. Replies remain in the thread. Never put secrets
+in tickets. Read the operation history under **Audit log → Administrator actions**.
+
+**Feature controls** controls new WordPress registrations, new support tickets,
+OpenRouter analysis and the daily report. Maintenance pauses the dashboard
+sign-in and registration forms for 15 minutes. It does not block the authentication
+API or affect existing sessions. The founder console remains accessible.
+
+**Recovery** lists seven days of configuration copies from this same database
+(workspace IDs and names, site IDs, workspace references, names, domains and
+platforms). Daily at 08:15 UTC, pg_cron saves a copy. Rehearsal loads temporary
+tables and checks record counts, references and uniqueness. Keep separate external
+database and file backups for disaster recovery. Run
+`bash scripts/verify-local-restore.sh` for the isolated Docker fixture drill.
+
+**Admin AI → Schedules** enables a deterministic aggregate morning report at
+08:00 WAT. Briefings remain in the founder console for 30 days. No model or
+email provider is involved. Both scheduled jobs require pg_cron.
+
+Run `npm test` for database isolation and operation tests. For browser checks,
+start a configured local build on port 3181, then run `python3 tests/console_ui.py`
+with Chromium and Playwright installed. This test intercepts Supabase calls
+and uses fictional data. It does not establish a real founder session.

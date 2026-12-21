@@ -651,6 +651,8 @@ export default function Home() {
           if (result.error) throw result.error;
           navigate("Overview");
         } else {
+          if ((await api.rpc("dashboard_maintenance")).data === true)
+            throw Error("Dashboard sign-in is paused for maintenance. Please retry in 15 minutes.");
           const r =
             action === "Create account"
               ? await api.auth.signUp({
