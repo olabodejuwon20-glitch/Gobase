@@ -1,4 +1,9 @@
 import {
+  Database,
+  ClipboardList,
+  Upload,
+  Plug,
+  LayoutGrid,
   ArrowRight,
   ChevronDown,
   ArrowUp,
@@ -56,7 +61,7 @@ const examples = [
     ],
   },
   {
-    name: "Enquiries",
+    name: "Forms & enquiries",
     icon: Mail,
     site: "Fieldwork Gardens",
     items: [
@@ -66,7 +71,7 @@ const examples = [
     ],
   },
   {
-    name: "Products",
+    name: "Products & stock",
     icon: Store,
     site: "Oak & Co",
     items: [
@@ -75,7 +80,126 @@ const examples = [
       ["Wool jacket", "Sold out"],
     ],
   },
+  {
+    name: "Orders",
+    icon: ClipboardList,
+    site: "Oak & Co",
+    items: [
+      ["Order #104", "Requested"],
+      ["Order #103", "Confirmed"],
+      ["Order #102", "Fulfilled"],
+    ],
+  },
+  {
+    name: "Collections",
+    icon: Database,
+    site: "North Studio",
+    items: [
+      ["Properties", "18 records"],
+      ["Agents", "6 records"],
+      ["Neighbourhoods", "9 records"],
+    ],
+  },
+  {
+    name: "Imports",
+    icon: Upload,
+    site: "Bloom Journal",
+    items: [
+      ["Blog posts", "CSV"],
+      ["Page content", "JSON"],
+      ["Existing slugs", "Skipped"],
+    ],
+  },
+  {
+    name: "Client access",
+    icon: Users,
+    site: "Forma Studio",
+    items: [
+      ["Maya", "Client admin"],
+      ["Ada", "Content editor"],
+      ["Leo", "Viewer"],
+    ],
+  },
+  {
+    name: "Websites",
+    icon: LayoutGrid,
+    site: "Studio workspace",
+    items: [
+      ["Forma Studio", "Portfolio"],
+      ["Bloom Journal", "Blog"],
+      ["Oak & Co", "Store"],
+    ],
+  },
+  {
+    name: "Integrations",
+    icon: Plug,
+    site: "Integration centre",
+    items: [
+      ["Browser SDK", "JavaScript"],
+      ["Forms and orders", "Embeds"],
+      ["Website builders", "AI prompt"],
+    ],
+  },
+  {
+    name: "Connector pilots",
+    icon: Link2,
+    site: "Connector pilots",
+    items: [
+      ["WordPress", "Posts and pages"],
+      ["Shopify", "Products and stock"],
+      ["Shopify orders", "Order notes"],
+    ],
+  },
 ];
+const headline = "We handle the backend.";
+function TypedHeadline() {
+  const [count, setCount] = useState(headline.length);
+  useEffect(() => {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number;
+    function restart() {
+      clearTimeout(timer);
+      if (motion.matches) {
+        setCount(headline.length);
+        return;
+      }
+      let n = 0;
+      let step = 1;
+      function tick() {
+        setCount(n);
+        if (n === headline.length) step = -1;
+        if (n === 0) step = 1;
+        const delay =
+          n === headline.length ? 2400 : n === 0 ? 300 : step > 0 ? 75 : 38;
+        n += step;
+        timer = window.setTimeout(tick, delay);
+      }
+      tick();
+    }
+    restart();
+    motion.addEventListener("change", restart);
+    return () => {
+      clearTimeout(timer);
+      motion.removeEventListener("change", restart);
+    };
+  }, []);
+  return (
+    <span className={styles.typed}>
+      <span className={styles.reader}>{headline}</span>
+      <span aria-hidden="true">
+        {headline.split("").map((letter, i) => (
+          <span
+            key={i}
+            style={{ opacity: i < count ? 1 : 0 }}
+            className={i === count - 1 ? styles.cursor : undefined}
+          >
+            {letter}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
 const steps = [
   [
     Globe2,
@@ -223,7 +347,13 @@ ${catalog ? "const products = await site.products();" : "const entries = await s
                 {label}
                 <ChevronDown />
               </summary>
-              <div className={styles.dropdown}>
+              <div
+                className={
+                  i === 0
+                    ? styles.dropdown + " " + styles.products
+                    : styles.dropdown
+                }
+              >
                 {i === 0 ? productLinks : audienceLinks}
               </div>
             </details>
@@ -280,19 +410,7 @@ ${catalog ? "const products = await site.products();" : "const entries = await s
               <h1>
                 Build the website.
                 <br />
-                <span className={styles.typed}>
-                  <span className={styles.reader}>We handle the backend.</span>
-                  <span aria-hidden="true">
-                    {"We handle the backend.".split("").map((letter, index) => (
-                      <span
-                        key={index}
-                        style={{ animationDelay: 320 + index * 65 + "ms" }}
-                      >
-                        {letter}
-                      </span>
-                    ))}
-                  </span>
-                </span>
+                <TypedHeadline />
               </h1>
               <p>
                 Connect an existing website, manage its content and customer
@@ -313,29 +431,37 @@ ${catalog ? "const products = await site.products();" : "const entries = await s
         </section>
         <section id="demo" className={styles.preview}>
           <div data-reveal>
-            <span className={styles.kicker}>Client dashboard</span>
-            <h2>Give clients the controls they need.</h2>
+            <span className={styles.kicker}>Explore GoBase</span>
+            <h2>One workspace for every site.</h2>
             <p>
-              A studio can publish projects. A gardener can review enquiries. A
-              shop can update stock. Each team gets its own admin link.
+              {
+                [
+                  "Publish pages and posts without editing your frontend. Keep unfinished changes in drafts.",
+                  "Collect form submissions and review customer enquiries by website.",
+                  "Manage product images, prices, variants and inventory from your store dashboard.",
+                  "Review order requests, confirm stock and track fulfilment. Payments are collected separately.",
+                  "Define fields for your own data and manage records from the dashboard or the collections REST API.",
+                  "Preview existing content and product files before importing. Save entries as drafts and check for duplicates.",
+                  "Give each client a dedicated admin link and choose what each person can manage on that site.",
+                  "Organise client websites in one workspace. Switch between projects and review activity across sites.",
+                  "Use JavaScript, embeds or a guided AI prompt to connect an existing frontend without sharing your repository.",
+                  "Try WordPress post and page editing. The Shopify pilot has been tested with a simulated store.",
+                ][demo]
+              }
             </p>
-            <div
-              className={styles.tabs}
-              role="group"
-              aria-label="Choose a dashboard example"
-            >
-              {examples.map(({ name, icon: Icon }, i) => (
-                <button
-                  key={name}
-                  type="button"
-                  aria-pressed={demo === i}
-                  onClick={() => setDemo(i)}
-                >
-                  <Icon />
-                  {name}
-                </button>
-              ))}
-            </div>
+            <label className={styles.picker}>
+              Explore a feature
+              <select
+                value={demo}
+                onChange={(e) => setDemo(Number(e.target.value))}
+              >
+                {examples.map(({ name }, i) => (
+                  <option key={name} value={i}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
           <div className={styles.window} data-reveal>
             <div className={styles.bar}>
@@ -491,7 +617,8 @@ ${catalog ? "const products = await site.products();" : "const entries = await s
           </div>
           <nav aria-label="Product">
             <strong>Product</strong>
-            {productLinks}
+            {productLinks.slice(0, 3)}
+            <a href="#demo">Explore all features</a>
             <a href="#how-it-works">How it works</a>
           </nav>
           <nav aria-label="Solutions">

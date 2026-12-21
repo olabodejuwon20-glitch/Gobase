@@ -698,7 +698,6 @@ export default function Home() {
         }} />
       </main>
     );
-  if (!ready) return <main>Loading GoBase…</main>;
   const action = (title: string, icon?: React.ReactNode) => (
     <button
       className={title === "Add website" ? "primary" : ""}
