@@ -131,4 +131,11 @@ maximum of 100 records each. Counts are platform-wide.
 For optional read-only AI reports, configure GOBASE_ADMIN_OPENROUTER_KEY on
 the server with a dedicated project and budget limits. A question sends
 its text and aggregate counters to OpenRouter and its selected free provider. The console requests providers that deny data collection, with no paid fallback. No directory rows are supplied.
-No model tools or administrative writes are enabled. Leave unset to disable.
+Leave unset to disable model analysis. The model cannot invoke tasks.
+
+Apply the console_tasks migration for founder task approvals. In /console#ai
+use /report or /diagnostics to save aggregate results, or /retry to select
+one deferred email. Task commands run locally in GoBase. Approvals are
+single-use, session-bound and expire in two minutes. Retry requires a new
+authenticator code. It advances eligibility for the next worker run and
+does not guarantee delivery. The task log shows the latest 30 entries.

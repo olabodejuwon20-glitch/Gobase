@@ -635,6 +635,51 @@ const report=(await rows(snapshot))[0].result;
 assert.equal(report.week.length,7);
 assert.ok(report.users>=3);
 assert.ok(!JSON.stringify(report).includes('@example.org'));
+{
+await db.exec("reset role");
+await db.exec(readFileSync("supabase/migrations/20261221120000_console_tasks.sql", "utf8"));
+const task=async (cmd,id=null)=>(await db.query("select console_task($1,$2) as value",[cmd,id])).rows[0].value;
+await db.exec("set role anon");
+await assert.rejects(task("list"));
+await login(1);
+await assert.rejects(task("report"));
+await login(0);
+await db.exec("set test.aal='aal1'");
+await assert.rejects(task("list"));
+await db.exec("set test.aal='aal2'");
+await assert.rejects(task("delete"));
+const preview=(await task("report")).history[0];
+assert.equal(preview.result,null);
+await db.exec(`reset role;insert into auth.sessions values ('${ids[2]}','${ids[0]}','aal2','${ids[2]}',null,null);
+set test.sid='${ids[2]}';`);
+await login(0);
+await assert.rejects(task("approve",preview.id));
+await db.exec(`set test.sid='${ids[1]}'`);
+await assert.rejects(rows("delete from gobase_private.console_tasks"));
+
+assert.equal((await task("approve",preview.id)).history[0].result.Users,report.users);
+await assert.rejects(task("approve",preview.id));
+const diagnostic=(await task("diagnostics")).history[0];
+assert.equal((await task("cancel",diagnostic.id)).history[0].status,"Cancelled");
+await assert.rejects(task("approve",diagnostic.id));
+const stale=(await task("diagnostics")).history[0];
+await db.exec(`reset role; update gobase_private.console_tasks set created=now()-interval '4 minutes' where id='${stale.id}';
+update gobase_private.order_email_outbox set sent_at=null, available_at=now()+interval '5 minutes' where id='${emails[0].id}'`);
+await login(0);
+await assert.rejects(task("approve",stale.id));
+await assert.rejects(task("retry",emails[1].id));
+const retry=(await task("retry",emails[0].id)).history[0];
+await assert.rejects(task("approve",retry.id));
+await db.exec(`reset role;create or replace function auth.jwt() returns jsonb language sql stable as $$
+ select jsonb_build_object('aal',current_setting('test.aal'),'session_id',current_setting('test.sid'),
+ 'amr',jsonb_build_array(jsonb_build_object('method','totp','timestamp',extract(epoch from now())))) $$;`);
+await login(0);
+assert.equal((await task("approve",retry.id)).history[0].status,"Queued for worker");
+await assert.rejects(task("approve",retry.id));
+assert.equal((await task("list")).queue,null);
+assert.equal((await task("approve",(await task("diagnostics")).history[0].id)).history[0].result["Due for worker"],1);
+console.log("Task approval, expiry, cancellation, fresh MFA, queue eligibility and replay tests passed");
+}
 await db.exec("reset role;delete from auth.sessions");
 await login(0);
 await assert.rejects(rows(snapshot));
