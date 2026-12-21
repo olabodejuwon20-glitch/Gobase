@@ -700,12 +700,14 @@
 }
 
 /* Connected workspace hero */
-.header { background: #0a111b; }
+.page > main { padding: 0; max-width: none; }
+.page > main > section { border: 0; border-radius: 0; box-shadow: none; }
+.header { background: #0a111b; border: 0; }
 .menuToggle { display: none; }
 .hero {
   display: block;
   min-height: 0;
-  padding: 14px max(14px, calc((100vw - 1560px) / 2)) 28px;
+  padding: 0;
   background: #0a111b;
 }
 .heroCard {
@@ -715,34 +717,27 @@
   align-items: center;
   text-align: center;
   min-height: 640px;
-  padding: 150px 32px 54px;
+  padding: clamp(106px, 10vw, 144px) 32px 54px;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid #ffffff18;
-  border-radius: 22px;
-  background: #102638;
+  background: radial-gradient(ellipse at 50% 25%, #1e2849, transparent 59%),
+    linear-gradient(#0a111b, #102638 58%, #0a111b);
+}
+.heroArc, .heroGrid {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(180px, 17vw, 240px);
+  z-index: -1;
 }
 .heroArc {
-  position: absolute;
-  z-index: -1;
-  top: -468px;
-  left: 50%;
-  width: 1250px;
-  height: 590px;
-  transform: translateX(-50%);
-  border: 38px solid #7045d899;
-  border-radius: 50%;
-  box-shadow: 0 0 0 15px #00a98f36, 0 32px 80px #7045d839;
-  pointer-events: none;
+  background: radial-gradient(ellipse 62% 160% at 50% -112%,
+    #0a111b 64%, #25194b 79%, #7045d8 94%, #c4afff 99%,
+    #f1ebff 99.6%, #00a98fa6 100%, #7045d84d 102%, transparent 121%);
 }
 .heroGrid {
-  position: absolute;
-  z-index: -2;
-  inset: 0 0 auto;
-  height: 190px;
-  opacity: .4;
   background-image: linear-gradient(#ffffff19 1px, transparent 1px), linear-gradient(90deg, #ffffff19 1px, transparent 1px);
-  background-size: 72px 72px;
+  background-size: 40px 40px;
   mask-image: linear-gradient(#000, transparent);
   pointer-events: none;
 }
@@ -775,21 +770,53 @@
   box-shadow: inset 2px 2px 8px #071b2f, 5px 7px 15px #071b2f88;
 }
 .pipelineNode svg { width: 24px; height: 24px; }
-.pipelineHub > span { background: #7045d8; box-shadow: 0 0 27px #7045d880, inset 2px 2px 8px #47248b; }
+.pipelineHub > span { background: #f1ebff; box-shadow: 0 0 28px #7045d880; }
+.pipelineNode > span { position: relative; }
+.pipelineNode > span::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid #73f5db;
+  opacity: 0;
+}
 .pipelineHub svg { width: 32px; height: 32px; }
 .pipelineNode small { color: #d9e5ea; font-size: 12px; }
 .pipelineBeam {
   align-self: flex-start;
   flex: 1 1 110px;
-  min-width: 28px;
-  height: 2px;
-  margin-top: 30px;
-  background: linear-gradient(90deg, #00a98f40, #9debd5, #7045d870);
-  background-size: 200% 100%;
-  animation: beam-travel 3.4s ease-in-out infinite;
+  position: relative;
+  height: 1px;
+  margin: 30px -20px 0;
+  background: #a99fe670;
 }
-.pipelineBeam:nth-of-type(4) { animation-delay: 1.3s; }
-@keyframes beam-travel { 0%,100% { background-position: 100% 0; opacity: .5; } 50% { background-position: 0 0; opacity: 1; } }
+.pipelineBeam::after {
+  content: "";
+  position: absolute;
+  inset: -1px auto auto 0;
+  width: 27%;
+  height: 3px;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, #77ffe5, white, transparent);
+  filter: drop-shadow(0 0 5px #00eac5);
+}
+@keyframes travel {
+  0% { opacity: 0; transform: translateX(0); }
+  4%, 19% { opacity: 1; }
+  24%, 100% { opacity: 0; transform: translateX(270%); }
+}
+@keyframes ripple {
+  0% { opacity: .95; transform: scale(.95); }
+  23%, 100% { opacity: 0; transform: scale(1.7); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes keypress {
+  0% { opacity: 0; }
+  1%, 99% { opacity: 1; box-shadow: 3px 0 #77ffe5; }
+  100% { opacity: 1; box-shadow: none; }
+}
 .heroContent { position: relative; z-index: 1; max-width: 900px; }
 .heroContent h1 {
   margin: 0;
@@ -800,7 +827,22 @@
   line-height: 1.16;
   letter-spacing: -.045em;
 }
-.heroContent h1 em { font-style: normal; color: #f1ebff; }
+ .typed { color: #cfc2ff; overflow-wrap: normal; }
+.reader { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.typed [aria-hidden] span { overflow-wrap: normal; }
+.heroActions button { transition: transform .2s, box-shadow .2s; }
+.heroActions button:hover { transform: translateY(-2px); box-shadow: 0 6px 24px #00a98f44; }
+@media (prefers-reduced-motion: no-preference) {
+  .typed [aria-hidden] span { animation: keypress 65ms linear backwards; }
+  .typed [aria-hidden] span:last-child { animation-duration: .5s; }
+  .heroArc { animation: rise .8s ease-out; }
+  .pipeline { animation: rise .5s ease-out; }
+  .pipelineBeam::after { animation: travel 3.4s linear infinite; }
+  .pipelineBeam:nth-child(4)::after { animation-delay: 1.6s; }
+  .pipelineNode > span::after { animation: ripple 3.4s ease-out infinite; }
+  .pipelineHub > span::after { animation-delay: .8s; }
+  .pipelineNode:last-child > span::after { animation-delay: 2.4s; }
+}
 .heroContent > p { max-width: 690px; margin: 20px auto 26px; color: #dce8eb; font-size: 16px; line-height: 1.6; }
 .heroActions { display: flex; justify-content: center; align-items: center; gap: 23px; flex-wrap: wrap; }
 .heroActions button {
@@ -854,10 +896,9 @@
 }
 @media (max-width: 600px) {
   .header nav { display: none; }
-  .hero { padding: 8px 12px 20px; }
-  .heroCard { min-height: 0; padding: 108px 22px 52px; border-radius: 18px; }
-  .heroArc { width: 570px; height: 260px; top: -166px; border-width: 24px; box-shadow: 0 0 0 9px #00a98f3b,0 20px 50px #7045d830; }
-  .heroGrid { height: 110px; background-size: 46px 46px; }
+  .heroCard { min-height: 0; padding: 90px 20px 44px; }
+  .heroArc, .heroGrid { height: 138px; }
+  .heroArc { transform: scaleX(1.35); }
   .heroEyebrow { font-size: 10px; margin-bottom: 35px; }
   .pipeline { margin-bottom: 44px; }
   .pipelineNode { width: 62px; flex-basis: 62px; }
@@ -865,7 +906,7 @@
   .pipelineNode svg { width: 19px; height: 19px; }
   .pipelineHub svg { width: 23px; height: 23px; }
   .pipelineNode small { font-size: 10px; }
-  .pipelineBeam { margin-top: 20px; }
+  .pipelineBeam { margin: 20px -11px 0; }
   .heroContent h1 { font-size: clamp(31px, 8vw, 38px); line-height: 1.2; }
   .heroContent > p { font-size: 15px; margin: 25px auto 34px; }
   .heroActions { gap: 18px; }
@@ -873,4 +914,4 @@
   .heroNote { line-height: 1.5; }
   .productProof { padding-block: 64px; }
 }
-@media (prefers-reduced-motion: reduce) { .pipelineBeam { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .heroActions button:hover { transform: none; } }

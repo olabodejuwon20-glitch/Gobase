@@ -116,7 +116,14 @@ export function Landing({
               </div>
             </div>
             <div className={styles.heroContent}>
-              <h1>Build the website.<br /><em>We handle the backend.</em></h1>
+              <h1>Build the website.<br /><span className={styles.typed}>
+                <span className={styles.reader}>We handle the backend.</span>
+                <span aria-hidden="true">
+                  {"We handle the backend.".split("").map((letter, index) => (
+                    <span key={index} style={{ animationDelay: (320 + index * 65) + "ms" }}>{letter}</span>
+                  ))}
+                </span>
+              </span></h1>
               <p>Connect an existing website, manage its content and customer requests, then hand its owner a dashboard. Your frontend stays yours.</p>
               <div className={styles.heroActions}>
                 <button type="button" onClick={onCreate}>Create your workspace <ArrowRight aria-hidden="true" /></button>
