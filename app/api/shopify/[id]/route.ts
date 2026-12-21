@@ -1,3 +1,4 @@
+import { readObject, privateHeaders, budgetStatus } from "../../security";
 import { audited } from "../../audit";
 import { createClient } from "@supabase/supabase-js";
 
@@ -17,7 +18,7 @@ const validInteger = (value: unknown): value is number =>
 const reply = (data: unknown, status = 200) =>
   Response.json(data, {
     status,
-    headers: { "Cache-Control": "no-store" },
+    headers: privateHeaders(status),
   });
 
 class ProviderError extends Error {
@@ -71,14 +72,29 @@ async function handlePost(
     return reply({ error: "Shopify connection unavailable." }, 404);
   }
 
-  const payload = await req.json().catch(() => null);
+  const payload = await readObject(req);
   if (!payload || typeof payload !== "object")
     return reply({ error: "Invalid request." }, 400);
+  const budget = await api.rpc("operation_budget", { operation: "shopify" });
+  if (budget.error || budget.data !== true) {
+    const status = budgetStatus(budget.error);
+    return reply(
+      {
+        error:
+          status === 429
+            ? "Shopify limit reached. Please retry in a minute."
+            : "Unable to authorize request.",
+      },
+      status,
+    );
+  }
   const origin = "https://" + site.domain;
   try {
     let access = payload.token;
     if (payload.action === "connect" && !access) {
       if (
+        typeof payload.clientId !== "string" ||
+        typeof payload.clientSecret !== "string" ||
         ![payload.clientId, payload.clientSecret].every(
           (value) =>
             typeof value === "string" &&
@@ -110,6 +126,7 @@ async function handlePost(
       throw new ProviderError("Enter a valid Shopify Admin API access token.");
     }
 
+    const verifiedAccess = access;
     async function graphql(query: string, variables: object = {}) {
       const response = await fetch(
         origin + "/admin/api/" + apiVersion + "/graphql.json",
@@ -120,7 +137,7 @@ async function handlePost(
           signal: AbortSignal.timeout(12000),
           headers: {
             "Content-Type": "application/json",
-            "X-Shopify-Access-Token": access,
+            "X-Shopify-Access-Token": verifiedAccess,
           },
           body: JSON.stringify({ query, variables }),
         },

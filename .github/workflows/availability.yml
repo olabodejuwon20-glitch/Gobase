@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
-    if: github.repository == 'olabodejuwon20-glitch/Gobase' && vars.GOBASE_MONITOR_ENABLED == 'true'
+    if: github.repository == 'olabodejuwon20-glitch/Gobase' && vars.GOBASE_MONITOR_ENABLED != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 4
     strategy:
@@ -18,6 +18,8 @@ jobs:
       matrix:
         target:
           - https://gobase-silk.vercel.app/
+          - https://gobase-silk.vercel.app/console
+          - https://gobase-silk.vercel.app/support
           - https://fieldwork-garden-demo.vercel.app/
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +27,17 @@ jobs:
           persist-credentials: false
       - name: Check twice and flag persistent failures
         env:
-          GOBASE_CHECK_DASHBOARD: ${{ matrix.target == 'https://gobase-silk.vercel.app/' && '1' || '0' }}
+          GOBASE_CHECK_DASHBOARD: ${{ startsWith(matrix.target, 'https://gobase-silk.vercel.app/') && '1' || '0' }}
+          GOBASE_PROBE_NAME: ${{ matrix.target }}
           GOBASE_PROBE_URL: ${{ matrix.target }}
-        run: node scripts/check-availability.mjs --dry-run
+          GOBASE_SEND_ALERTS: ${{ vars.GOBASE_SEND_ALERTS }}
+          GOBASE_ALERT_FROM: ${{ secrets.GOBASE_ALERT_FROM }}
+          GOBASE_ALERT_TO: ${{ secrets.GOBASE_ALERT_TO }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          if [[ "$GOBASE_SEND_ALERTS" == "true" && -n "$GOBASE_ALERT_FROM" && -n "$GOBASE_ALERT_TO" && -n "$RESEND_API_KEY" ]]; then
+            node scripts/check-availability.mjs
+          else
+            echo "::notice::Email channel not configured. Persistent failures will fail the workflow."
+            node scripts/check-availability.mjs --dry-run
+          fi

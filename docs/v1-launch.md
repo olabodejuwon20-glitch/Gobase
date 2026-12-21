@@ -1,6 +1,6 @@
 # GoBase v1 launch checklist
 
-**Status — preparing for public signup. Launch approval pending.** Keep expansion work on `next/roadmap`. The release candidate lives on `staging/self-service-connection`. See the [backlog](backlog.md) for evidence and the [runbook](pilot-release.md) for recovery and alert procedures.
+**Status — preparing for public signup. Launch approval pending.** Keep expansion work on `next/roadmap`. The active V1 release is on `main`. See the [V1 security checks](v1-security.md). See the [backlog](backlog.md) for evidence and the [runbook](pilot-release.md) for recovery and alert procedures.
 
 ## Already demonstrated
 
@@ -58,7 +58,7 @@ Local Supabase passed enrollment, invalid and valid codes on both routes, email 
 ## Image upload rollout
 
 - Local checks passed for private media and catalog uploads, direct-write restrictions, role revocation, MFA, metadata removal and synthetic database restore. Run `node --test tests/images.mjs` and `npm test` after changes.
-- Configure the matching server-only Supabase secret in each deployment environment. Coordinate the validated images migration with the updated app during a short upload pause. Older clients must refresh because direct writes to the final buckets are blocked. Roll back to a compatible uploader if needed.
+- Configure a separate image signing key and matching image writer in each deployment environment. See [the image runbook](v1-security.md#image-processing). Coordinate the validated images migration with the updated app during a short upload pause. Older clients must refresh because direct writes to the final buckets are blocked. Roll back to a compatible uploader if needed.
 - Verify manual and imported images on staging. New still images are limited to 5 MiB before and after processing and 32 megapixels. Existing images are untouched. Catalog images remain public by URL. Private media requires authorized access.
 - The private inbox holds originals until processing. The server removes the source after downloading it and the client retries cleanup. Interrupted transfers can leave private objects. Agree on a retention interval and schedule cleanup via the Storage API before public rollout.
 
@@ -85,4 +85,4 @@ Read-only REST checks using existing QA accounts passed against production. The 
 
 The live password recovery form requests a redirect to https://gobase-silk.vercel.app. The request was intercepted before sending email. An unknown admin URL showed the website sign-in screen without exposing website data. Actual email-link completion and Supabase redirect allowlist validation remain pending. This check does not replace tests for every hosted role, writes, revocation or signed URL expiry.
 
-Vercel reports main as the production branch and production commit cd2412ffb0035354935a7f9a7f1b9110f1f53c34. Production still runs older database policies. Local security migrations are not deployed by this verification. Automatic Vercel deployment is disabled for staging/self-service-connection in vercel.json so this branch can be stored on GitHub without launching it.
+Historical check before the V1 console release. Vercel reported main as the production branch and production commit cd2412ffb0035354935a7f9a7f1b9110f1f53c34. The deployment at that time ran older database policies. Check the current migration list before each release. Automatic Vercel deployment is disabled for staging/self-service-connection in vercel.json so this branch can be stored on GitHub without launching it.

@@ -1,10 +1,8 @@
+import { readObject, privateHeaders, budgetStatus } from "../security";
 import { createClient } from "@supabase/supabase-js";
 import { audited } from "../audit";
 function reply(answer: string, status = 200) {
-  return Response.json(
-    { answer },
-    { status, headers: { "Cache-Control": "private, no-store" } },
-  );
+  return Response.json({ answer }, { status, headers: privateHeaders(status) });
 }
 export const POST = audited("console.report", async (request: Request) => {
   const token = request.headers.get("authorization");
@@ -17,27 +15,33 @@ export const POST = audited("console.report", async (request: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     },
   );
-  const { data, error } = await client.rpc("founder_snapshot");
-  if (error || !data || data.challenge)
-    return reply("Verify founder access.", 403);
-  const flags = await client.rpc("console_operations");
-  if (
-    flags.error ||
-    !flags.data?.directories?.["Feature controls"]?.some(
-      (row: { name: string; status: string }) =>
-        row.name === "AI analysis" && row.status === "Enabled",
+  const question = (await readObject(request))?.question;
+  if (typeof question !== "string" || !question.trim() || question.length > 500)
+    return reply("Enter a question of up to 500 characters.", 400);
+  const { data, error } = await client.rpc("console_report_context");
+  if (error || !data) {
+    const status = budgetStatus(error);
+    if (status === 429)
+      return reply("Report limit reached. Please retry in a minute.", 429);
+    if (
+      status === 403 ||
+      error?.code === "PGRST301" ||
+      error?.code === "PGRST303"
     )
-  )
-    return reply("AI analysis is paused.", 503);
+      return reply("Verify founder access.", 403);
+    return reply(
+      error?.code === "PT503"
+        ? "AI analysis is paused."
+        : "Platform metrics unavailable.",
+      503,
+    );
+  }
   const key = process.env.GOBASE_ADMIN_OPENROUTER_KEY?.trim();
   if (!key)
     return reply(
       "AI analysis is not configured. Open Platform report for current metrics.",
       503,
     );
-  const question = (await request.json().catch(() => null))?.question;
-  if (typeof question !== "string" || !question.trim() || question.length > 500)
-    return reply("Enter a question of up to 500 characters.", 400);
   const { users, websites, workspaces, week, pending, reviews, at } = data;
   try {
     const response = await fetch(

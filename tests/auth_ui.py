@@ -2,20 +2,20 @@
 import os
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"])
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or (None if os.getenv("CI") else "/usr/bin/chromium"), args=["--no-sandbox"])
     page = browser.new_page()
     page.set_default_timeout(6000)
     url=os.environ.get("GOBASE_TEST_URL","http://localhost:3000")
     page.goto(url)
     for width in [360,1280]:
         page.set_viewport_size({"width":width,"height":850})
-        for role in ["Agency","Developer","Business owner"]:
-            button=page.get_by_role("button",name=role,exact=True)
+        for role in ["Agencies","Developers","Business owners"]:
+            button=page.locator("#who-its-for").get_by_role("button",name=role,exact=False)
             button.click()
             assert button.get_attribute("aria-pressed")=="true"
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     page.get_by_role("button",name="Sign in",exact=True).wait_for()
-    page.get_by_role("button",name="Create account",exact=True).click()
+    page.locator("#sign-in").get_by_role("button",name="Create account",exact=True).click()
     page.get_by_role("dialog").get_by_label("Email").wait_for()
     assert not page.get_by_text("Demo",exact=True).count()
     page.keyboard.press("Escape")

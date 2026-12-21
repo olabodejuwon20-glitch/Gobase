@@ -735,8 +735,58 @@ await login(1);
 await assert.rejects(ticket("new",null,"Example"));
 console.log("Support isolation, staff, suspension, feature flags, briefings and configuration rehearsal passed");
 }
+await db.exec("reset role");
+await db.exec(readFileSync("supabase/migrations/20261221180000_security_controls.sql","utf8"));
+{
+  const context = "select console_report_context() as data";
+  const budget = "select operation_budget('images') as ok";
+  await db.exec("set role anon");
+  assert.equal((await rows("select dashboard_maintenance() as paused"))[0].paused,false);
+  for (const q of [snapshot,context,budget,"select console_task('list')","select console_operations()","select support_inbox()"]) {
+    await assert.rejects(rows(q),/permission denied/);
+  }
+  await login(0);
+  assert.ok((await rows("select id from sites")).length);
+  assert.ok((await rows("select console_task('list') as data"))[0].data.history);
+  assert.ok((await rows("select support_inbox() as data"))[0].data.staff);
+  await rows("select console_operations('Disable',null,'AI analysis')");
+  await assert.rejects(rows(context),{code:"PT503"});
+  await rows("select console_operations('Enable',null,'AI analysis')");
+  await db.exec("set test.aal='aal1'");
+  assert.deepEqual(await rows("select id from sites"),[]);
+  await assert.rejects(rows(context),{code:"42501"});
+  await db.exec("set test.aal='aal2'");
+  const data=(await rows(context))[0].data;
+  assert.deepEqual(Object.keys(data).sort(),["at","pending","reviews","users","websites","week","workspaces"]);
+  // Eleven operations in one statement also avoid depending on prior requests.
+  await assert.rejects(rows("select console_report_context() from generate_series(1,11)"),{code:"PT429"});
+  const original = ids[0]+"/"+site+"/catalog/Production/"+ids[1];
+  await rows(`insert into storage.objects values ('image-inbox','${original}')`);
+  assert.equal((await rows("select name from storage.objects where bucket_id='image-inbox'")).length,1);
+  for (const bucket of ["gobase","catalog"]) {
+    await assert.rejects(rows(`insert into storage.objects values ('${bucket}','${site}/${ids[1]}')`),{code:"42501"});
+  }
+  assert.equal((await rows(budget))[0].ok,true);
+  await assert.rejects(rows("delete from gobase_private.request_budget"),{code:"42501"});
+  await login(1);
+  await assert.rejects(rows(budget),{code:"42501"});
+  await db.exec(`reset role;insert into auth.sessions values ('${ids[0]}','${ids[1]}','aal1',null,null,null);
+    set test.sid='${ids[0]}';set test.aal='aal1';`);
+  await login(1);
+  assert.equal((await rows(budget))[0].ok,true);
+  await assert.rejects(rows(context),{code:"42501"});
+  assert.deepEqual(await rows("select id from sites"),[]);
+  await db.exec(`reset role;update auth.sessions set not_after=now()-interval '1 day' where id='${ids[0]}'`);
+  await login(1);
+  await assert.rejects(rows(budget),{code:"42501"});
+  await assert.rejects(rows("select support_inbox()"),{code:"42501"});
+  await db.exec(`set test.sid='${ids[1]}';set test.aal='aal2'`);
+  console.log("Live sessions, least privilege, AI metrics, account limits, MFA and expiry passed");
+}
 await db.exec("reset role;delete from auth.sessions");
 await login(0);
+assert.deepEqual(await rows("select id from sites"),[]);
+assert.deepEqual(await rows("select name from storage.objects where bucket_id='image-inbox'"),[]);
 await assert.rejects(rows(snapshot));
 console.log("Founder isolation, MFA, redaction and session revocation passed");
 await db.close();

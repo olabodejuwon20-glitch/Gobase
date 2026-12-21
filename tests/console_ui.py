@@ -5,7 +5,7 @@ import os
 base=os.environ.get('GOBASE_TEST_URL','http://localhost:3181').rstrip('/')
 assert base.startswith(('http://localhost:', 'http://127.0.0.1:'))
 with sync_playwright() as w:
- b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=w.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or (None if os.getenv("CI") else "/usr/bin/chromium"),args=['--no-sandbox'])
  p=b.new_page(viewport=dict(width=1440,height=960));p.set_default_timeout(3500)
  errors=[];p.on("pageerror",lambda e:errors.append(str(e)))
  def intercept(r):

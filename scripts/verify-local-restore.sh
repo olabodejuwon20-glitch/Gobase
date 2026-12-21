@@ -51,7 +51,7 @@ docker exec -i "$target_db" pg_restore -U postgres -d postgres --no-owner --exit
 tar -C "$out/restored-objects" -xf "$out/objects.tar"
 cmp "$out/source-objects/fixture.jpg" "$out/restored-objects/fixture.jpg"
 psql_target -At -c "set role anon; select title from public.items limit 1;" >"$out/unexpected-anonymous-read" 2>&1 && { echo "Anonymous private read was unexpectedly accepted." >&2; exit 1; }
-rg -q "permission denied" "$out/unexpected-anonymous-read"
+grep -q "permission denied" "$out/unexpected-anonymous-read"
 counts=$(psql_target -At -c "select (select count(*) from public.items where kind='submission'),(select count(*) from storage.objects),(select count(*) from pg_policies where schemaname in ('public','storage'));")
 source_counts=$(psql_source -At -c "select (select count(*) from public.items where kind='submission'),(select count(*) from storage.objects),(select count(*) from pg_policies where schemaname in ('public','storage'));")
 test "$counts" = "$source_counts"

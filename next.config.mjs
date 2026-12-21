@@ -29,17 +29,26 @@ export default function config(phase) {
             },
           ],
         },
-        ...["/", "/admin/:path*"].map((source) => ({
-          source,
-          headers: [
-            {
-              key: "Content-Security-Policy",
-              value:
-                "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
-            },
-            { key: "Referrer-Policy", value: "no-referrer" },
-          ],
-        })),
+        ...["/", "/admin/:path*", "/console/:path*", "/support/:path*"].map(
+          (source) => ({
+            source,
+            headers: [
+              {
+                key: "Content-Security-Policy",
+                value:
+                  "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+              },
+              { key: "Referrer-Policy", value: "no-referrer" },
+              { key: "X-Frame-Options", value: "DENY" },
+              {
+                key: "Permissions-Policy",
+                value:
+                  "camera=(), microphone=(), geolocation=(), display-capture=()",
+              },
+              { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+            ],
+          }),
+        ),
         ...["/gobase.js", "/integrations/bea-luxe.js"].map((source) => ({
           source,
           headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
