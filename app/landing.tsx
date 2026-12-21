@@ -3,6 +3,7 @@ import {
   Boxes,
   Code2,
   FilePenLine,
+  Globe2,
   LockKeyhole,
   Store,
   Users,
@@ -10,6 +11,7 @@ import {
 import { modes } from "./roles";
 import { BrandMark } from "./brand-mark";
 import styles from "./landing.module.css";
+import { useEffect, useState } from "react";
 
 const guides: Record<string, string> = {
   "Business owner":
@@ -69,61 +71,77 @@ export function Landing({
   onCreate: () => void;
   children: React.ReactNode;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [menuOpen]);
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <a className={styles.brand} href="/" aria-label="GoBase home">
           <BrandMark /> gobase<span className={styles.dot}>.</span>
         </a>
-        <nav aria-label="Main navigation">
-          <a href="#how-it-works">How it works</a>
-          <a href="#who-its-for">Who it’s for</a>
-          <a href="#developers">Developers</a>
-          <a href="/roadmap">Roadmap</a>
-          <a href="#sign-in">Sign in</a>
-          <button type="button" onClick={onCreate}>
+        <button type="button" className={`${styles.menuToggle} ${menuOpen ? styles.menuActive : ""}`} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="landing-navigation" onClick={() => setMenuOpen(!menuOpen)}><span /><span /></button>
+        <nav id="landing-navigation" aria-label="Main navigation" className={menuOpen ? styles.mobileOpen : ""}>
+          <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a>
+          <a href="#who-its-for" onClick={() => setMenuOpen(false)}>Who it’s for</a>
+          <a href="#developers" onClick={() => setMenuOpen(false)}>Developers</a>
+          <a href="/roadmap" onClick={() => setMenuOpen(false)}>Roadmap</a>
+          <a href="#sign-in" onClick={() => setMenuOpen(false)}>Sign in</a>
+          <button type="button" onClick={() => {setMenuOpen(false); onCreate();}}>
             Get started <ArrowRight aria-hidden="true" />
           </button>
         </nav>
       </header>
       <main>
         <section className={styles.hero}>
-          <div className={styles.pitch}>
-            <div className={styles.eyebrow}>
-              ONE WORKSPACE. ALL YOUR WEBSITES. <span />
-            </div>
-            <h1>
-              Build the website.
-              <br />
-              <em>We handle the backend.</em>
-            </h1>
-            <p className={styles.lead}>
-              Connect an existing website, manage its content and customer
-              requests, then give your client a dashboard of their own. No
-              source upload required.
-            </p>
-            <div className={styles.actions}>
-              <button type="button" onClick={onCreate}>
-                Create your workspace <ArrowRight aria-hidden="true" />
-              </button>
-              <a href="#how-it-works">See the three steps</a>
-            </div>
-            <div className={styles.selector}>
-              <span>I’m a</span>
-              <div role="group" aria-label="Explore workspace types">
-                {modes.map((item) => (
-                  <button
-                    type="button"
-                    key={item}
-                    aria-pressed={mode === item}
-                    onClick={() => choose(item)}
-                  >
-                    {item}
-                  </button>
-                ))}
+          <div className={styles.heroCard}>
+            <div className={styles.heroArc} aria-hidden="true" />
+            <div className={styles.heroGrid} aria-hidden="true" />
+            <p className={styles.heroEyebrow}>One workspace. All your websites.</p>
+            <div className={styles.pipeline} aria-hidden="true">
+              <div className={styles.pipelineNode}>
+                <span><Globe2 /></span><small>Website</small>
               </div>
-              <SetupGuide mode={mode} />
+              <div className={styles.pipelineBeam} />
+              <div className={`${styles.pipelineNode} ${styles.pipelineHub}`}>
+                <span><BrandMark /></span><small>GoBase</small>
+              </div>
+              <div className={styles.pipelineBeam} />
+              <div className={styles.pipelineNode}>
+                <span><Users /></span><small>Client</small>
+              </div>
             </div>
+            <div className={styles.heroContent}>
+              <h1>Build the website.<br /><em>We handle the backend.</em></h1>
+              <p>Connect an existing website, manage its content and customer requests, then hand its owner a dashboard. Your frontend stays yours.</p>
+              <div className={styles.heroActions}>
+                <button type="button" onClick={onCreate}>Create your workspace <ArrowRight aria-hidden="true" /></button>
+                <a href="#how-it-works">See how it works</a>
+              </div>
+              <small className={styles.heroNote}>No source upload required · Built for client handoff</small>
+            </div>
+          </div>
+        </section>
+        <section className={styles.roleStrip} aria-label="Explore how GoBase works for you">
+          <div className={styles.selector}>
+            <span>I’m a</span>
+            <div role="group" aria-label="Explore workspace types">
+              {modes.map((item) => (
+                <button type="button" key={item} aria-pressed={mode === item} onClick={() => choose(item)}>{item}</button>
+              ))}
+            </div>
+            <SetupGuide mode={mode} />
+          </div>
+        </section>
+        <section className={styles.productProof} aria-label="GoBase dashboard preview">
+          <div className={styles.proofCopy}>
+            <span className={styles.kicker}>A CLEAR PLACE TO RUN THE WEBSITE</span>
+            <h2>Give clients control without building another dashboard.</h2>
+            <p>Keep the site’s design and hosting. GoBase gives the right people a place to manage content, products and requests.</p>
           </div>
           <div
             className={styles.visual}
