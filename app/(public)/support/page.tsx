@@ -11,12 +11,12 @@ export default function Support() {
       </p>
       <h2>Signing in</h2>
       <p>
-        On the <a href="/">GoBase sign-in page</a>, select Forgot password and
+        On the <a href="/#sign-in">GoBase sign-in page</a>, select Forgot password and
         enter your account email. Use the newest reset link. If you enabled
         two-factor authentication, use a fresh code from your authenticator app.
         A password reset still requires that code.
       </p>
-      <h2>Accepting an invitation</h2>
+      <h2 id="invitations">Accepting an invitation</h2>
       <p>
         Open your website admin link and sign in with the invited address. Enter
         the private invitation code. If it has expired, ask the workspace owner

@@ -1,5 +1,7 @@
 import {
   ArrowRight,
+  ChevronDown,
+  ArrowUp,
   Check,
   Copy,
   Terminal,
@@ -131,6 +133,57 @@ ${catalog ? "const products = await site.products();" : "const entries = await s
     return () => observer.disconnect();
   }, []);
   const [menuOpen, setMenuOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  function closeGroups() {
+    header.current
+      ?.querySelectorAll("details")
+      .forEach((item) => (item.open = false));
+  }
+  function dismiss() {
+    closeGroups();
+    setMenuOpen(false);
+  }
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1051px)");
+    const outside = (e: Event) => {
+      if (!header.current?.contains(e.target as Node)) closeGroups();
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const group = header.current?.querySelector("details[open]");
+      if (group) {
+        group.querySelector("summary")?.focus();
+        closeGroups();
+      } else if (!wide.matches) {
+        header.current
+          ?.querySelector<HTMLButtonElement>("button[aria-expanded=true]")
+          ?.focus();
+        setMenuOpen(false);
+      }
+    };
+    wide.addEventListener("change", dismiss);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      wide.removeEventListener("change", dismiss);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
+  const productLinks = examples.map(({ name, icon: Icon }, i) => (
+    <a key={name} href="#demo" onClick={() => setDemo(i)}>
+      <Icon />
+      {name}
+    </a>
+  ));
+  const audienceLinks = paths.map(({ title, icon: Icon }, i) => (
+    <a key={title} href="#who-its-for" onClick={() => choose(modes[i])}>
+      <Icon />
+      {title}
+    </a>
+  ));
   useEffect(() => {
     if (!menuOpen) return;
     const previous = document.body.style.overflow;
@@ -141,7 +194,7 @@ ${catalog ? "const products = await site.products();" : "const entries = await s
   }, [menuOpen]);
   return (
     <div ref={page} className={styles.page}>
-      <header className={styles.header}>
+      <header id="top" ref={header} className={styles.header}>
         <a className={styles.brand} href="/" aria-label="GoBase home">
           <BrandMark /> gobase<span className={styles.dot}>.</span>
         </a>
@@ -151,35 +204,41 @@ ${catalog ? "const products = await site.products();" : "const entries = await s
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
           aria-controls="landing-navigation"
-          onClick={() => setMenuOpen(!menuOpen)}
+          onClick={() => (menuOpen ? dismiss() : setMenuOpen(true))}
         >
           <span />
           <span />
         </button>
         <nav
           id="landing-navigation"
+          onClick={(event) => {
+            if ((event.target as Element).closest("a")) dismiss();
+          }}
           aria-label="Main navigation"
           className={menuOpen ? styles.mobileOpen : ""}
         >
-          <a href="#how-it-works" onClick={() => setMenuOpen(false)}>
-            How it works
-          </a>
-          <a href="#who-its-for" onClick={() => setMenuOpen(false)}>
-            Who it’s for
-          </a>
-          <a href="#developers" onClick={() => setMenuOpen(false)}>
-            Developers
-          </a>
-          <a href="/roadmap" onClick={() => setMenuOpen(false)}>
-            Roadmap
-          </a>
-          <a href="#sign-in" onClick={() => setMenuOpen(false)}>
+          {["Product", "Solutions"].map((label, i) => (
+            <details name="landing-menu" key={label}>
+              <summary>
+                {label}
+                <ChevronDown />
+              </summary>
+              <div className={styles.dropdown}>
+                {i === 0 ? productLinks : audienceLinks}
+              </div>
+            </details>
+          ))}
+          <a href="#how-it-works">How it works</a>
+          <a href="#developers">Developers</a>
+          <a href="/roadmap">Roadmap</a>
+          <a href="/support">Support</a>
+          <a href="#sign-in" className={styles.signIn}>
             Sign in
           </a>
           <button
             type="button"
             onClick={() => {
-              setMenuOpen(false);
+              dismiss();
               onCreate();
             }}
           >
@@ -187,7 +246,7 @@ ${catalog ? "const products = await site.products();" : "const entries = await s
           </button>
         </nav>
       </header>
-      <main>
+      <main inert={menuOpen}>
         <section className={styles.hero}>
           <div className={styles.heroCard}>
             <div className={styles.heroArc} aria-hidden="true" />
@@ -252,7 +311,7 @@ ${catalog ? "const products = await site.products();" : "const entries = await s
             </div>
           </div>
         </section>
-        <section className={styles.preview}>
+        <section id="demo" className={styles.preview}>
           <div data-reveal>
             <span className={styles.kicker}>Client dashboard</span>
             <h2>Give clients the controls they need.</h2>
@@ -418,18 +477,54 @@ ${catalog ? "const products = await site.products();" : "const entries = await s
           {children}
         </section>
       </main>
-      <footer className={styles.footer}>
-        <span>
-          <BrandMark /> gobase<span className={styles.dot}>.</span>
-        </span>
-        <p>One workspace. All your websites.</p>
-        <nav aria-label="Footer">
-          <a href="/roadmap">Roadmap</a>
-          <a href="/support">Support</a>
-          <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms</a>
-          <a href="/cookies">Cookies</a>
-        </nav>
+      <footer inert={menuOpen} className={styles.footer}>
+        <div className={styles.directory}>
+          <div className={styles.identity}>
+            <a className={styles.brand} href="#top" aria-label="GoBase home">
+              <BrandMark /> gobase<span className={styles.dot}>.</span>
+            </a>
+            <p>
+              One workspace.
+              <br />
+              All your websites.
+            </p>
+          </div>
+          <nav aria-label="Product">
+            <strong>Product</strong>
+            {productLinks}
+            <a href="#how-it-works">How it works</a>
+          </nav>
+          <nav aria-label="Solutions">
+            <strong>Solutions</strong>
+            {audienceLinks}
+          </nav>
+          <nav aria-label="Resources">
+            <strong>Resources</strong>
+            <a href="#developers">Browser SDK</a>
+            <a href="/roadmap">Roadmap</a>
+            <a href="/support">Help centre</a>
+            <a href="/support#contact">Contact support</a>
+          </nav>
+          <nav aria-label="Account">
+            <strong>Account</strong>
+            <a href="#sign-in">Sign in</a>
+            <button type="button" onClick={onCreate}>
+              Create account
+            </button>
+            <a href="/support#invitations">Invitation help</a>
+          </nav>
+        </div>
+        <div className={styles.legal}>
+          <span>© {new Date().getFullYear()} GoBase by Nexolab Studio</span>
+          <nav aria-label="Legal">
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+            <a href="/cookies">Cookies</a>
+          </nav>
+          <a href="#top">
+            Back to top <ArrowUp />
+          </a>
+        </div>
       </footer>
     </div>
   );
