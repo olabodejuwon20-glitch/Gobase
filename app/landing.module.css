@@ -104,7 +104,7 @@
   height: 24px;
 }
 .pipelineHub > span {
-  background: #f1ebff;
+  background: #102638;
   box-shadow: 0 0 28px #7045d880;
 }
 .pipelineNode > span {
@@ -479,9 +479,7 @@
 .footer svg {
   width: 38px;
   height: 38px;
-  padding: 3px;
-  background: #f1ebff;
-  border-radius: 50%;
+  color: #fff;
 }
 .dot {
   color: #00a98f;
@@ -591,6 +589,9 @@
 .window {
   background: #f7f8fc;
   color: #17223a;
+}
+.window .bar svg {
+  color: #102638;
 }
 .window .bar {
   background: #f1ebff;

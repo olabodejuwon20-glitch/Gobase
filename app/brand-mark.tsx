@@ -16,7 +16,7 @@ export function BrandMark({ className }: { className?: string }) {
         rx="4"
         fill="#00A98F"
       />
-      <g fill="#102638">
+      <g fill="currentColor">
         <circle cx="24" cy="6" r="4.65" />
         <circle cx="7.55" cy="34.5" r="4.65" />
         <circle cx="40.45" cy="34.5" r="4.65" />
