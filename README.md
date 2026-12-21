@@ -112,3 +112,23 @@ npm run build
 ```
 
 The tests cover database policies and feature behavior, including collections, team access, and form limits. See the [pilot readiness runbook](docs/pilot-release.md) for private media policy, deployment checks, and the backup and restore procedure. See the [GoBase backlog](docs/backlog.md) for blocked work, release checks, and deferred builds.
+
+### Founder console
+
+Use the regular GoBase sign-in, then open /console in the same browser.
+Client dashboards remain at /admin/[id]. The console shell is public. Its
+database function checks a private founder membership, confirmed identity,
+current first-party session and verified MFA factor on every call. Enrol an
+authenticator on the first visit. Never share setup secrets or codes.
+
+Database administrators manage gobase_private.founders by verified Auth
+UUID only. Remove the row and revoke sessions immediately to withdraw
+access. Already displayed data can remain visible until the next refresh
+or five-minute display timeout. No client role grants founder access.
+Apply the founder_console migration before use. Directories display a
+maximum of 100 records each. Counts are platform-wide.
+
+For optional read-only AI reports, configure GOBASE_ADMIN_OPENAI_KEY on
+the server with a dedicated project and budget limits. A question sends
+its text and aggregate counters to OpenAI. No directory rows are supplied.
+No model tools or administrative writes are enabled. Leave unset to disable.

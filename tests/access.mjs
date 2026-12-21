@@ -610,5 +610,33 @@ for (const role of ['Viewer', 'Content editor', 'Client admin']) {
   assert.deepEqual(await rows("select * from store_orders"), []);
   console.log(role + " cross-site reads, writes, private files, keys and revocation passed");
 }
-await db.close();
 
+await db.exec(`reset role;
+alter table auth.users add column created_at timestamptz default now();
+alter table auth.mfa_factors add column id uuid default gen_random_uuid();
+create table auth.sessions(id uuid,user_id uuid,aal text,factor_id uuid,not_after timestamptz,oauth_client_id uuid);
+create or replace function auth.jwt() returns jsonb language sql stable as $$
+ select jsonb_build_object('aal',current_setting('test.aal'),'session_id',current_setting('test.sid')) $$;`);
+await db.exec(readFileSync("supabase/migrations/20261221100000_founder_console.sql", "utf8"));
+const snapshot = "select founder_snapshot() as result";
+await db.exec(`insert into gobase_private.founders values ('${ids[0]}');
+insert into auth.sessions values ('${ids[1]}','${ids[0]}','aal2','${ids[2]}',null,null);
+insert into auth.mfa_factors(user_id,status,id) values ('${ids[0]}','verified','${ids[2]}');
+set test.sid='${ids[1]}';set test.aal='aal2';set role anon;`);
+await assert.rejects(rows(snapshot),/permission denied/);
+await login(1);
+await assert.rejects(rows(snapshot),/insufficient_privilege|insufficient privilege|42501/i);
+await assert.rejects(rows("insert into gobase_private.founders values(auth.uid())"),/permission denied/);
+await login(0);
+await db.exec("set test.aal='aal1'");
+assert.deepEqual((await rows(snapshot))[0].result,{challenge:true});
+await db.exec("set test.aal='aal2'");
+const report=(await rows(snapshot))[0].result;
+assert.equal(report.week.length,7);
+assert.ok(report.users>=3);
+assert.ok(!JSON.stringify(report).includes('@example.org'));
+await db.exec("reset role;delete from auth.sessions");
+await login(0);
+await assert.rejects(rows(snapshot));
+console.log("Founder isolation, MFA, redaction and session revocation passed");
+await db.close();

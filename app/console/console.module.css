@@ -1,0 +1,237 @@
+.root,
+.gate {
+  min-height: 100dvh;
+  display: grid;
+  background: #f7f8fc;
+  color: #17223a;
+  grid-template-columns: 250px minmax(0, 1fr);
+}
+.gate {
+  place-items: center;
+  grid-template-columns: 1fr;
+  background: #102638;
+  padding: 20px;
+}
+.gate .card {
+  width: min(100%, 470px);
+  padding: 34px;
+}
+.gate a,
+.gate b,
+.root strong,
+.root button span {
+  color: #007f6b;
+}
+.side,
+.dark {
+  background: #102638;
+  color: white;
+  padding: 24px 18px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: -1px;
+}
+.logo svg {
+  width: 32px;
+}
+.side > div:nth-child(2) {
+  color: #93ead6;
+  font-size: 13px;
+}
+.links {
+  margin: 32px 0;
+  display: grid;
+  gap: 7px;
+}
+.side button {
+  justify-content: flex-start;
+  width: 100%;
+  height: 45px;
+  white-space: nowrap;
+}
+.side button:hover,
+.side button[aria-current] {
+  background: #214c50;
+  color: #93ead6;
+}
+.content {
+  padding: 36px;
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.line,
+.root .review {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.line {
+  color: #56657a;
+}
+.line button,
+.gate button {
+  background: #007f6b;
+  color: white;
+}
+.root h1 {
+  font-size: 32px;
+  color: #17223a;
+  margin: 0;
+}
+.root h2 {
+  font-size: 19px;
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.grid,
+.split {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.split {
+  grid-template-columns: 3fr 2fr;
+}
+.card,
+.root .card,
+.dark {
+  padding: 22px;
+  border-radius: 16px;
+  min-width: 0;
+}
+.card,
+.root .card {
+  display: block;
+  background: white;
+  border: 1px solid #dfe5ed;
+  text-align: left;
+}
+.root .card:hover:is(button) {
+  border-color: #007f6b;
+}
+.card b {
+  display: block;
+  font-size: 29px;
+  margin: 7px 0;
+}
+.card span {
+  font-size: 12px;
+}
+.dark .line {
+  color: white;
+  padding: 13px 0;
+}
+.dark strong {
+  color: #93ead6;
+}
+.graph {
+  display: flex;
+  justify-content: space-around;
+  align-items: end;
+  height: 184px;
+  text-align: center;
+  font-size: 12px;
+}
+.graph > div {
+  width: 10%;
+}
+.graph > div > div {
+  margin: 7px auto;
+  border-radius: 6px 6px 0 0;
+}
+.root .review {
+  width: 100%;
+  background: #f7f8fc;
+  margin-top: 8px;
+}
+.review span {
+  margin-left: auto;
+}
+.scroll {
+  overflow: auto;
+}
+.root table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.root td {
+  padding: 14px;
+  border-top: 1px solid #dfe5ed;
+}
+.root th {
+  text-transform: capitalize;
+  background: #f7f8fc;
+}
+.root input {
+  border: 1px solid #ccd6de;
+  padding: 10px;
+  max-width: 100%;
+}
+@media (max-width: 950px) {
+  .root {
+    display: block;
+  }
+  .content {
+    padding: 16px;
+    gap: 16px;
+  }
+  .links {
+    display: flex;
+    overflow: auto;
+    margin: 8px 0;
+  }
+  .side {
+    padding: 12px;
+    position: relative;
+  }
+  .side > button {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    width: auto;
+  }
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .root .card {
+    padding: 15px;
+  }
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .root h1 {
+    font-size: 23px;
+  }
+  .line {
+    font-size: 12px;
+  }
+  .line button {
+    padding: 8px;
+  }
+  .root .review {
+    font-size: 12px;
+  }
+}
+@media print {
+  .side,
+  .line button,
+  .card > button {
+    display: none;
+  }
+  .root {
+    display: block;
+  }
+}
