@@ -20,45 +20,70 @@ export const POST = audited("console.report", async (request: Request) => {
   const { data, error } = await client.rpc("founder_snapshot");
   if (error || !data || data.challenge)
     return reply("Verify founder access.", 403);
-  const key = process.env.GOBASE_ADMIN_OPENAI_KEY;
+  const key = process.env.GOBASE_ADMIN_OPENROUTER_KEY?.trim();
   if (!key)
     return reply(
       "AI analysis is not configured. Open Platform report for current metrics.",
       503,
     );
-  const { question } = await request.json();
+  const question = (await request.json().catch(() => null))?.question;
   if (typeof question !== "string" || !question.trim() || question.length > 500)
     return reply("Enter a question of up to 500 characters.", 400);
   const { users, websites, workspaces, week, pending, reviews, at } = data;
-  const response = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    signal: AbortSignal.timeout(20000),
-    headers: {
-      Authorization: "Bearer " + key,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "gpt-4.1-mini",
-      store: false,
-      max_output_tokens: 350,
-      instructions:
-        "You are GoBase Admin AI. Answer only platform questions based on supplied counts. Week is daily new websites oldest to today UTC. Pending is unsent emails, reviews is open privacy requests. You have no tools and cannot execute changes. Never claim an action occurred. Be concise and acknowledge missing data.",
-      input: JSON.stringify({
-        users,
-        websites,
-        workspaces,
-        week,
-        pending,
-        reviews,
-        at,
-        question,
-      }),
-    }),
-  });
-  if (!response.ok) return reply("AI analysis unavailable.", 502);
-  const result = await response.json();
-  return reply(
-    result.output?.find((item: { type: string }) => item.type === "message")
-      ?.content?.[0]?.text || "No report available.",
-  );
+  try {
+    const response = await fetch(
+      "https://openrouter.ai/api/v1/chat/completions",
+      {
+        method: "POST",
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(55000),
+        headers: {
+          Authorization: "Bearer " + key,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "openrouter/free",
+          provider: { data_collection: "deny" },
+          max_tokens: 650,
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are GoBase Admin AI. Answer only platform questions based on supplied counts. Week is daily new websites oldest to today UTC. Pending is unsent emails, reviews is open privacy requests. You have no tools and cannot execute changes. Never claim an action occurred. Be concise and acknowledge missing data.",
+            },
+            {
+              role: "user",
+              content: JSON.stringify({
+                users,
+                websites,
+                workspaces,
+                week,
+                pending,
+                reviews,
+                at,
+                question,
+              }),
+            },
+          ],
+        }),
+      },
+    );
+    if (response.status === 429)
+      return reply(
+        "Free AI capacity is limited. Try again later or open Platform report.",
+        429,
+      );
+    if (!response.ok)
+      return reply(
+        "OpenRouter is unavailable. Open Platform report for current metrics.",
+        502,
+      );
+    const answer = (await response.json()).choices?.[0]?.message?.content;
+    return typeof answer === "string" && answer.trim()
+      ? reply(answer.trim())
+      : reply("No analysis returned. Try again later.", 502);
+  } catch {
+    return reply("AI analysis could not finish. Try again later.", 503);
+  }
 });

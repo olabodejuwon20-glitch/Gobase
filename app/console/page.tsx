@@ -434,8 +434,8 @@ function Assistant({ open }: { open: (page: string) => void }) {
           <Sparkles /> Command centre
         </h2>
         Read-only analysis of current platform totals. Your question and
-        aggregate counts go to OpenAI when configured. Keep customer details and
-        secrets out of your question.
+        aggregate counts go to OpenRouter and its selected free model provider.
+        Keep customer details and secrets out of your question.
       </div>
       <form
         className={s.card}

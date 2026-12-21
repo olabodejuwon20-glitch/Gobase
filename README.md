@@ -128,7 +128,7 @@ or five-minute display timeout. No client role grants founder access.
 Apply the founder_console migration before use. Directories display a
 maximum of 100 records each. Counts are platform-wide.
 
-For optional read-only AI reports, configure GOBASE_ADMIN_OPENAI_KEY on
+For optional read-only AI reports, configure GOBASE_ADMIN_OPENROUTER_KEY on
 the server with a dedicated project and budget limits. A question sends
-its text and aggregate counters to OpenAI. No directory rows are supplied.
+its text and aggregate counters to OpenRouter and its selected free provider. The console requests providers that deny data collection, with no paid fallback. No directory rows are supplied.
 No model tools or administrative writes are enabled. Leave unset to disable.
