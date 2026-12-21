@@ -58,6 +58,12 @@ test("Image writer binds content to the user and destination, and rechecks site 
     }
     assert.equal(opts.headers.Authorization, "Bearer fixture-service");
     assert.equal(opts.headers["x-upsert"], "false");
+    assert.equal(
+      opts.headers["Cache-Control"],
+      target.includes("/gobase/")
+        ? "private, no-store, max-age=0"
+        : "public, max-age=3600",
+    );
     saved.push(target);
     return Response.json({});
   };

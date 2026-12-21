@@ -80,6 +80,9 @@ export function writer(publicKey, url, anon, service, request = fetch) {
             Authorization: "Bearer " + service,
             "Content-Type": type,
             "x-upsert": "false",
+            "Cache-Control": media
+              ? "private, no-store, max-age=0"
+              : "public, max-age=3600",
           },
           body: bytes,
         },

@@ -52,7 +52,7 @@ try {
       env,
       crypto.randomUUID(),
     ].join("/");
-    const options = { contentType: "image/jpeg" };
+    const options = { contentType: "image/jpeg", cacheControl: "0" };
     let final;
     try {
       check(
@@ -100,7 +100,18 @@ try {
       );
     } finally {
       check(await inbox.remove([path]));
-      if (final) check(await store.remove([final]));
+      if (final) {
+        check(await store.remove([final]));
+        if (destination === "gobase") {
+          const reread = await store.download(
+            final,
+            { cacheNonce: crypto.randomUUID() },
+            { cache: "no-store" },
+          );
+          assert.ok(reread.error, "Deleted private object was still returned");
+          console.log("Immediate private image deletion check passed");
+        }
+      }
     }
   };
   await upload("catalog");

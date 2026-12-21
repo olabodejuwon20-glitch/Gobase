@@ -23,6 +23,8 @@ import ContentImporter from "./content-importer";
 import Shopify from "./shopify";
 type Field = { name: string; type: string; required: boolean };
 type Item = {
+  site?: string;
+  env?: string;
   id: string;
   title: string;
   kind: string;
@@ -78,6 +80,59 @@ export function Inputs({
 function checked<T>(r: { data: T; error: any }) {
   if (r.error) throw r.error;
   return r.data;
+}
+// Read private media in the caller's current session. Drop the local URL on close or navigation.
+function PrivatePreview({
+  api,
+  path,
+  close,
+}: {
+  api: SupabaseClient;
+  path: string;
+  close: () => void;
+}) {
+  const [src, setSrc] = useState("");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    let local = "";
+    async function read() {
+      try {
+        const { data, error } = await api.storage
+          .from("gobase")
+          .download(
+            path,
+            { cacheNonce: crypto.randomUUID() },
+            { cache: "no-store", signal: controller.signal },
+          );
+        if (controller.signal.aborted) return;
+        if (error || !data) throw Error();
+        local = URL.createObjectURL(data);
+        setSrc(local);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      }
+    }
+    void read();
+    return () => {
+      controller.abort();
+      if (local) URL.revokeObjectURL(local);
+    };
+  }, [api, path]);
+  return (
+    <>
+      {failed ? (
+        <p role="status">
+          Image unavailable. Check your access or refresh the page.
+        </p>
+      ) : src ? (
+        <img alt="Media preview" src={src} />
+      ) : (
+        <p role="status">Opening image…</p>
+      )}
+      <button onClick={close}>Close preview</button>
+    </>
+  );
 }
 export default function Modules({
   api,
@@ -814,18 +869,7 @@ export default function Modules({
                   )}
                 </div>
                 {kind === "media" && (
-                  <button
-                    onClick={async () => {
-                      const { data, error } = await bucket.createSignedUrl(
-                        r.data.path,
-                        120,
-                      );
-                      if (error) say(error.message);
-                      else view(data.signedUrl);
-                    }}
-                  >
-                    View
-                  </button>
+                  <button onClick={() => view(r.id)}>View</button>
                 )}
                 {kind === "collection" && owner && (
                   <CopyText
@@ -854,12 +898,25 @@ export default function Modules({
                 )}
               </div>
             ))}
-          {preview && (
-            <>
-              <img alt="Media preview" src={preview} />
-              <button onClick={() => view("")}>Close preview</button>
-            </>
-          )}
+          {kind === "media" &&
+            preview &&
+            rows
+              .filter(
+                (r) =>
+                  r.kind === "media" &&
+                  r.id === preview &&
+                  r.site === site.id &&
+                  r.env === env &&
+                  typeof r.data.path === "string",
+              )
+              .map((r) => (
+                <PrivatePreview
+                  key={r.id}
+                  api={api}
+                  path={r.data.path}
+                  close={() => view("")}
+                />
+              ))}
         </section>
       )}
     </div>

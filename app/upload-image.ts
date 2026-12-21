@@ -21,6 +21,7 @@ export async function uploadImage(
   ].join("/");
   const { error } = await inbox.upload(path, image, {
     contentType: image.type,
+    cacheControl: "0",
   });
   if (error) throw error;
   try {

@@ -51,7 +51,11 @@ async function processImage(req: Request) {
     );
   }
   const inbox = client.storage.from("image-inbox");
-  const { data: source, error } = await inbox.download(path);
+  const { data: source, error } = await inbox.download(
+    path,
+    { cacheNonce: crypto.randomUUID() },
+    { cache: "no-store" },
+  );
   if (error || !source) return fail(404, "Upload unavailable.");
   const cleanup = await inbox.remove([path]);
   if (cleanup.error) return fail(503, "Could not clear the temporary upload.");

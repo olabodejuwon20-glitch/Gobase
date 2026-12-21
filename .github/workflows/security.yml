@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://testfixture.supabase.co
@@ -32,10 +32,10 @@ jobs:
       - run: node --test tests/{audit,availability,content-import,images,security}.mjs
       - run: bash scripts/verify-local-restore.sh
       - run: npm run build
-      - name: Install browser for fixture tests
+      - name: Use the runner’s Chrome for fixture tests
         run: |
           python -m pip install playwright==1.55.0
-          python -m playwright install --with-deps chromium
+          echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
       - name: Test local UI and response policies
         run: |
           npm start -- -H 127.0.0.1 -p 3181 &
