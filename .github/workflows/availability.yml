@@ -1,6 +1,17 @@
 name: GoBase availability
 on:
   workflow_dispatch:
+    inputs:
+      drill:
+        description: 'Test GitHub failure notifications with two expected 404 responses'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/availability.yml'
+      - 'scripts/check-availability.mjs'
+      - 'supabase/functions/image-cleanup/**'
   schedule:
     - cron: "7,22,37,52 * * * *"
 permissions:
@@ -9,8 +20,26 @@ concurrency:
   group: gobase-availability
   cancel-in-progress: false
 jobs:
+  drill:
+    name: Alert drill (expected failure)
+    if: inputs.drill || (github.event_name == 'push' && contains(github.event.head_commit.message, '[availability-drill]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise the real GitHub notification path with no downtime
+        env:
+          GOBASE_PROBE_URL: https://gobase-silk.vercel.app/availability-drill-expected-404
+          GOBASE_PROBE_NAME: 'GoBase incident drill (expected 404)'
+        run: node scripts/check-availability.mjs --dry-run
   check:
-    if: github.repository == 'olabodejuwon20-glitch/Gobase' && vars.GOBASE_MONITOR_ENABLED != 'false'
+    if: >-
+      !inputs.drill && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[availability-drill]')) &&
+      github.repository == 'olabodejuwon20-glitch/Gobase' && vars.GOBASE_MONITOR_ENABLED != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 4
     strategy:
