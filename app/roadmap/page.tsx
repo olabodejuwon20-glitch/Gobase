@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BrandMark } from "../brand-mark";
+import { SiteShell } from "../site-shell";
+export const metadata = {title: "Roadmap | GoBase", description: "Explore planned capabilities and see which features are available in the current GoBase pilot."};
 import styles from "./roadmap.module.css";
 
 const sections: { title: string; items: string[] }[] = [
@@ -18,8 +19,7 @@ const sections: { title: string; items: string[] }[] = [
 ];
 
 export default function Roadmap() {
-  return <main className={styles.page}>
-    <header className={styles.header}><Link href="/"><BrandMark /> GoBase</Link><Link href="/">Back to GoBase</Link></header>
+  return <SiteShell><div className={styles.page}>
     <section className={styles.hero}>
       <span>PRODUCT DIRECTION</span>
       <h1>Where GoBase is going.</h1>
@@ -34,6 +34,5 @@ export default function Roadmap() {
       <div className={styles.intro}><span>PLANNED EXPANSION</span><h2>Explore the full plan</h2><p>These are proposed capabilities. The status applies to every item below.</p></div>
       <div className={styles.grid}>{sections.map(section => <article key={section.title}><h3>{section.title}</h3><ul>{section.items.map(item => <li key={item}>{item}</li>)}</ul></article>)}</div>
     </section>
-    <footer className={styles.footer}><Link href="/">GoBase</Link><span>Build the website. We handle the backend.</span></footer>
-  </main>;
+  </div></SiteShell>;
 }

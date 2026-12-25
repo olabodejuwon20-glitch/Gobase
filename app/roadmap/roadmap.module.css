@@ -1,9 +1,5 @@
 .page{background:#f7f8fc;color:#17223a;min-height:100vh}
-.header,.hero,.current,.directory,.footer{padding-inline:max(5vw,calc((100vw - 1280px)/2))}
-.header{height:78px;background:#102638;color:#fff;display:flex;justify-content:space-between;align-items:center}
-.header a,.footer a{color:inherit;text-decoration:none;font-weight:700}
-.header a:first-child{display:flex;align-items:center;gap:8px;font-size:22px}
-.header svg{width:26px;height:26px;color:#fff}
+.hero,.current,.directory{padding-inline:max(5vw,calc((100vw - 1280px)/2))}
 .hero{background:#102638;color:#fff;padding-block:85px 100px}
 .hero span,.intro span{font-size:12px;font-weight:800;letter-spacing:.16em;color:#b9a3f0}
 .hero h1{font-size:clamp(46px,6vw,84px);letter-spacing:-.06em;line-height:1.05;margin:20px 0}
@@ -20,7 +16,8 @@
 .grid h3{margin:0 0 18px;font-size:23px}
 .grid ul{margin:0;padding-left:20px;color:#425069;line-height:1.65}
 .grid li+li{margin-top:8px}
-.footer{background:#102638;color:white;padding-block:36px;display:flex;gap:25px;align-items:center}
-.footer span{color:#cbd7df}
 .page a:focus-visible{outline:3px solid #7045d8;outline-offset:3px}
-@media(max-width:700px){.hero{padding-block:62px}.current,.grid{grid-template-columns:1fr}.directory{padding-bottom:65px}.footer{flex-direction:column;align-items:flex-start}}
+@media(max-width:700px){.hero{padding-block:62px}.current,.grid{grid-template-columns:1fr}.directory{padding-bottom:65px}}
+.page section {border:0;border-radius:0;box-shadow:none}
+.page .hero {background:#102638}
+.current,.directory {background:transparent}

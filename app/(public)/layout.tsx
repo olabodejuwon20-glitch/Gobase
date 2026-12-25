@@ -1,4 +1,4 @@
-import { PublicLinks } from "../public-links";
+import { SiteShell } from "../site-shell";
 import styles from "../public.module.css";
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -9,12 +9,10 @@ export default function PublicLayout({
   children: React.ReactNode;
 }) {
   return (
-    <main className={styles.page}>
-      <a className={styles.brand} href="/">
-        GoBase
-      </a>
-      <PublicLinks />
-      {children}
-    </main>
+    <SiteShell>
+      <div className={styles.paper}>
+        <div className={styles.page}>{children}</div>
+      </div>
+    </SiteShell>
   );
 }

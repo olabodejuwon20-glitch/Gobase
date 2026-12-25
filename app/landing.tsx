@@ -1,3 +1,7 @@
+import { siteUrl } from "./site-info";
+import { SiteShell } from "./site-shell";
+import { Questions } from "./questions";
+import { Fieldwork } from "./fieldwork";
 import {
   Database,
   ClipboardList,
@@ -5,8 +9,10 @@ import {
   Plug,
   LayoutGrid,
   ArrowRight,
-  ChevronDown,
-  ArrowUp,
+  ShieldCheck,
+  ArrowUpRight,
+  KeyRound,
+  Fingerprint,
   Check,
   Copy,
   Terminal,
@@ -238,7 +244,7 @@ export function Landing({
   const [catalog, setCatalog] = useState(false);
   const [copy, setCopy] = useState("Copy");
   const snippet = `import { createClient } from
-  "https://gobase-silk.vercel.app/gobase.js";
+  "${siteUrl}/gobase.js";
 
 const site = createClient("YOUR_PUBLIC_SITE_ID");
 ${catalog ? "const products = await site.products();" : "const entries = await site.content();"}`;
@@ -256,46 +262,6 @@ ${catalog ? "const products = await site.products();" : "const entries = await s
       .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const header = useRef<HTMLElement>(null);
-  function closeGroups() {
-    header.current
-      ?.querySelectorAll("details")
-      .forEach((item) => (item.open = false));
-  }
-  function dismiss() {
-    closeGroups();
-    setMenuOpen(false);
-  }
-  useEffect(() => {
-    const wide = window.matchMedia("(min-width: 1051px)");
-    const outside = (e: Event) => {
-      if (!header.current?.contains(e.target as Node)) closeGroups();
-    };
-    const escape = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      const group = header.current?.querySelector("details[open]");
-      if (group) {
-        group.querySelector("summary")?.focus();
-        closeGroups();
-      } else if (!wide.matches) {
-        header.current
-          ?.querySelector<HTMLButtonElement>("button[aria-expanded=true]")
-          ?.focus();
-        setMenuOpen(false);
-      }
-    };
-    wide.addEventListener("change", dismiss);
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("focusin", outside);
-    document.addEventListener("keydown", escape);
-    return () => {
-      wide.removeEventListener("change", dismiss);
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("focusin", outside);
-      document.removeEventListener("keydown", escape);
-    };
-  }, []);
   const productLinks = examples.map(({ name, icon: Icon }, i) => (
     <a key={name} href="#demo" onClick={() => setDemo(i)}>
       <Icon />
@@ -308,351 +274,325 @@ ${catalog ? "const products = await site.products();" : "const entries = await s
       {title}
     </a>
   ));
-  useEffect(() => {
-    if (!menuOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [menuOpen]);
+
   return (
-    <div ref={page} className={styles.page}>
-      <header id="top" ref={header} className={styles.header}>
-        <a className={styles.brand} href="/" aria-label="GoBase home">
-          <BrandMark /> gobase<span className={styles.dot}>.</span>
+    <SiteShell
+      page={page}
+      productLinks={productLinks}
+      audienceLinks={audienceLinks}
+      onCreate={onCreate}
+    >
+      <section className={styles.hero}>
+        <div className={styles.heroCard}>
+          <div className={styles.heroArc} aria-hidden="true" />
+          <div className={styles.heroGrid} aria-hidden="true" />
+          <p className={styles.heroEyebrow}>
+            One workspace. All your websites.
+          </p>
+          <div className={styles.pipeline} aria-hidden="true">
+            <div className={styles.pipelineNode}>
+              <span>
+                <Globe2 />
+              </span>
+              <small>Website</small>
+            </div>
+            <div className={styles.pipelineBeam} />
+            <div className={`${styles.pipelineNode} ${styles.pipelineHub}`}>
+              <span>
+                <BrandMark />
+              </span>
+              <small>GoBase</small>
+            </div>
+            <div className={styles.pipelineBeam} />
+            <div className={styles.pipelineNode}>
+              <span>
+                <Users />
+              </span>
+              <small>Client</small>
+            </div>
+          </div>
+          <div className={styles.heroContent}>
+            <h1>
+              Build the website.
+              <br />
+              <TypedHeadline />
+            </h1>
+            <p>
+              Connect an existing website, manage its content and customer
+              requests, then hand its owner a dashboard. Your frontend stays
+              yours.
+            </p>
+            <div className={styles.heroActions}>
+              <button type="button" id="get-started" onClick={onCreate}>
+                Create your workspace <ArrowRight aria-hidden="true" />
+              </button>
+              <a href="#how-it-works">See how it works</a>
+            </div>
+            <small className={styles.heroNote}>
+              No source upload required · Built for client handoff
+            </small>
+          </div>
+        </div>
+      </section>
+      <nav className={styles.channels} aria-label="Ways to connect">
+        <a href="/docs#content">
+          <Code2 />
+          Browser SDK
         </a>
-        <button
-          type="button"
-          className={`${styles.menuToggle} ${menuOpen ? styles.menuActive : ""}`}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          aria-controls="landing-navigation"
-          onClick={() => (menuOpen ? dismiss() : setMenuOpen(true))}
-        >
-          <span />
-          <span />
-        </button>
-        <nav
-          id="landing-navigation"
-          onClick={(event) => {
-            if ((event.target as Element).closest("a")) dismiss();
-          }}
-          aria-label="Main navigation"
-          className={menuOpen ? styles.mobileOpen : ""}
-        >
-          {["Product", "Solutions"].map((label, i) => (
-            <details name="landing-menu" key={label}>
-              <summary>
-                {label}
-                <ChevronDown />
-              </summary>
-              <div
-                className={
-                  i === 0
-                    ? styles.dropdown + " " + styles.products
-                    : styles.dropdown
-                }
-              >
-                {i === 0 ? productLinks : audienceLinks}
-              </div>
-            </details>
-          ))}
-          <a href="#how-it-works">How it works</a>
-          <a href="#developers">Developers</a>
-          <a href="/roadmap">Roadmap</a>
-          <a href="/support">Support</a>
-          <a href="#sign-in" className={styles.signIn}>
-            Sign in
+        <a href="/docs#forms">
+          <Mail />
+          Form embeds
+        </a>
+        <a href="/docs#api">
+          <Database />
+          REST API
+        </a>
+        <a href="/integrations">
+          <Plug />
+          All integrations <ArrowUpRight />
+        </a>
+      </nav>
+      <section id="demo" className={styles.preview}>
+        <div data-reveal>
+          <span className={styles.kicker}>Explore GoBase</span>
+          <h2>One workspace for every site.</h2>
+          <p>
+            {
+              [
+                "Publish pages and posts without editing your frontend. Keep unfinished changes in drafts.",
+                "Collect form submissions and review customer enquiries by website.",
+                "Manage product images, prices, variants and inventory from your store dashboard.",
+                "Review order requests, confirm stock and track fulfilment. Payments are collected separately.",
+                "Define fields for your own data and manage records from the dashboard or the collections REST API.",
+                "Preview existing content and product files before importing. Save entries as drafts and check for duplicates.",
+                "Give each client a dedicated admin link and choose what each person can manage on that site.",
+                "Organise client websites in one workspace. Switch between projects and review activity across sites.",
+                "Use JavaScript, embeds or a guided AI prompt to connect an existing frontend without sharing your repository.",
+                "Try WordPress post and page editing. The Shopify pilot has been tested with a simulated store.",
+              ][demo]
+            }
+          </p>
+          <label className={styles.picker}>
+            Explore a feature
+            <select
+              value={demo}
+              onChange={(e) => setDemo(Number(e.target.value))}
+            >
+              {examples.map(({ name }, i) => (
+                <option key={name} value={i}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <a className={styles.more} href="/features">
+            Explore all features <ArrowRight />
           </a>
-          <button
-            type="button"
-            onClick={() => {
-              dismiss();
-              onCreate();
-            }}
-          >
-            Get started <ArrowRight aria-hidden="true" />
-          </button>
-        </nav>
-      </header>
-      <main inert={menuOpen}>
-        <section className={styles.hero}>
-          <div className={styles.heroCard}>
-            <div className={styles.heroArc} aria-hidden="true" />
-            <div className={styles.heroGrid} aria-hidden="true" />
-            <p className={styles.heroEyebrow}>
-              One workspace. All your websites.
-            </p>
-            <div className={styles.pipeline} aria-hidden="true">
-              <div className={styles.pipelineNode}>
-                <span>
-                  <Globe2 />
-                </span>
-                <small>Website</small>
-              </div>
-              <div className={styles.pipelineBeam} />
-              <div className={`${styles.pipelineNode} ${styles.pipelineHub}`}>
-                <span>
-                  <BrandMark />
-                </span>
-                <small>GoBase</small>
-              </div>
-              <div className={styles.pipelineBeam} />
-              <div className={styles.pipelineNode}>
-                <span>
-                  <Users />
-                </span>
-                <small>Client</small>
-              </div>
-            </div>
-            <div className={styles.heroContent}>
-              <h1>
-                Build the website.
-                <br />
-                <TypedHeadline />
-              </h1>
-              <p>
-                Connect an existing website, manage its content and customer
-                requests, then hand its owner a dashboard. Your frontend stays
-                yours.
-              </p>
-              <div className={styles.heroActions}>
-                <button type="button" onClick={onCreate}>
-                  Create your workspace <ArrowRight aria-hidden="true" />
-                </button>
-                <a href="#how-it-works">See how it works</a>
-              </div>
-              <small className={styles.heroNote}>
-                No source upload required · Built for client handoff
-              </small>
-            </div>
+        </div>
+        <div className={styles.window} data-reveal>
+          <div className={styles.bar}>
+            <BrandMark /> {examples[demo].site}
+            <small>Sample data</small>
           </div>
-        </section>
-        <section id="demo" className={styles.preview}>
-          <div data-reveal>
-            <span className={styles.kicker}>Explore GoBase</span>
-            <h2>One workspace for every site.</h2>
-            <p>
-              {
-                [
-                  "Publish pages and posts without editing your frontend. Keep unfinished changes in drafts.",
-                  "Collect form submissions and review customer enquiries by website.",
-                  "Manage product images, prices, variants and inventory from your store dashboard.",
-                  "Review order requests, confirm stock and track fulfilment. Payments are collected separately.",
-                  "Define fields for your own data and manage records from the dashboard or the collections REST API.",
-                  "Preview existing content and product files before importing. Save entries as drafts and check for duplicates.",
-                  "Give each client a dedicated admin link and choose what each person can manage on that site.",
-                  "Organise client websites in one workspace. Switch between projects and review activity across sites.",
-                  "Use JavaScript, embeds or a guided AI prompt to connect an existing frontend without sharing your repository.",
-                  "Try WordPress post and page editing. The Shopify pilot has been tested with a simulated store.",
-                ][demo]
-              }
-            </p>
-            <label className={styles.picker}>
-              Explore a feature
-              <select
-                value={demo}
-                onChange={(e) => setDemo(Number(e.target.value))}
-              >
-                {examples.map(({ name }, i) => (
-                  <option key={name} value={i}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className={styles.window} data-reveal>
-            <div className={styles.bar}>
-              <BrandMark /> {examples[demo].site}
-              <small>Sample data</small>
-            </div>
-            <div aria-live="polite">
-              <div className={styles.sheet} key={demo}>
-                <h3>{examples[demo].name}</h3>
-                {examples[demo].items.map(([name, status]) => (
-                  <div key={name}>
-                    <span>{name}</span>
-                    <small>{status}</small>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-        <section className={styles.flow} id="how-it-works">
-          <div data-reveal>
-            <span className={styles.kicker}>How it works</span>
-            <h2>From setup to handoff.</h2>
-          </div>
-          <ol>
-            {steps.map(([Icon, title, body]) => (
-              <li key={title} data-reveal>
-                <div>
-                  <Icon />
+          <div aria-live="polite">
+            <div className={styles.sheet} key={demo}>
+              <h3>{examples[demo].name}</h3>
+              {examples[demo].items.map(([name, status]) => (
+                <div key={name}>
+                  <span>{name}</span>
+                  <small>{status}</small>
                 </div>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section className={styles.audience} id="who-its-for">
-          <div data-reveal>
-            <span className={styles.kicker}>Who it’s for</span>
-            <h2>How do you manage websites?</h2>
-          </div>
-          <div className={styles.paths}>
-            {paths.map(({ icon: Icon, title, copy }, i) => (
-              <button
-                type="button"
-                data-reveal
-                key={title}
-                aria-pressed={mode === modes[i]}
-                onClick={() => choose(modes[i])}
-              >
-                <Icon />
-                <strong>{title}</strong>
-                <span>{copy}</span>
-                {mode === modes[i] && <Check />}
-              </button>
-            ))}
-          </div>
-          <div className={styles.choice}>
-            <SetupGuide mode={mode} />
-            <button type="button" onClick={onCreate}>
-              Get started <ArrowRight />
-            </button>
-          </div>
-        </section>
-        <section className={styles.developer} id="developers">
-          <div data-reveal>
-            <span className={styles.kicker}>For developers</span>
-            <h2>Keep your frontend.</h2>
-            <p>
-              Read published content with the browser SDK, embed a form or
-              manage collection records through the REST API. Your source code
-              stays with you.
-            </p>
-            <p>
-              Replace the example ID with your public website ID. Keep private
-              keys on your server.
-            </p>
-          </div>
-          <div className={styles.codePanel} data-reveal>
-            <div className={styles.bar}>
-              <Terminal /> Browser SDK{" "}
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(snippet);
-                    setCopy("Copied");
-                  } catch {
-                    setCopy("Select code manually");
-                  }
-                }}
-              >
-                <Copy />
-                {copy}
-              </button>
-            </div>
-            <div className={styles.tabs}>
-              {["Content", "Products"].map((label, i) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={catalog === !!i}
-                  onClick={() => {
-                    setCatalog(!!i);
-                    setCopy("Copy");
-                  }}
-                >
-                  {label}
-                </button>
               ))}
             </div>
-            <pre>
-              <code>{snippet}</code>
-            </pre>
           </div>
-        </section>
-        <section className={styles.roadmapTeaser}>
-          <div data-reveal>
-            <span className={styles.kicker}>On the roadmap</span>
-            <h2>What’s next for GoBase?</h2>
-            <p>Explore plans for payments, visual editing and GoBase AI.</p>
-            <a href="/roadmap">
-              View the roadmap <ArrowRight />
-            </a>
-          </div>
-        </section>
-        <section className={styles.entry} id="sign-in">
-          <div data-reveal>
-            <span className={styles.kicker}>START WITH YOUR WEBSITE</span>
-            <h2>Start with one website.</h2>
-            <p>
-              Create a workspace for your site, or sign in to continue where you
-              left off.
-            </p>
-            <button type="button" onClick={onCreate}>
-              Create your workspace <ArrowRight aria-hidden="true" />
-            </button>
-          </div>
-          {children}
-        </section>
-      </main>
-      <footer inert={menuOpen} className={styles.footer}>
-        <div className={styles.directory}>
-          <div className={styles.identity}>
-            <a className={styles.brand} href="#top" aria-label="GoBase home">
-              <BrandMark /> gobase<span className={styles.dot}>.</span>
-            </a>
-            <p>
-              One workspace.
-              <br />
-              All your websites.
-            </p>
-          </div>
-          <nav aria-label="Product">
-            <strong>Product</strong>
-            {productLinks.slice(0, 3)}
-            <a href="#demo">Explore all features</a>
-            <a href="#how-it-works">How it works</a>
-          </nav>
-          <nav aria-label="Solutions">
-            <strong>Solutions</strong>
-            {audienceLinks}
-          </nav>
-          <nav aria-label="Resources">
-            <strong>Resources</strong>
-            <a href="#developers">Browser SDK</a>
-            <a href="/roadmap">Roadmap</a>
-            <a href="/support">Help centre</a>
-            <a href="/support#contact">Contact support</a>
-          </nav>
-          <nav aria-label="Account">
-            <strong>Account</strong>
-            <a href="#sign-in">Sign in</a>
-            <button type="button" onClick={onCreate}>
-              Create account
-            </button>
-            <a href="/support#invitations">Invitation help</a>
-          </nav>
         </div>
-        <div className={styles.legal}>
-          <span>© {new Date().getFullYear()} GoBase by Nexolab Studio</span>
-          <nav aria-label="Legal">
-            <a href="/privacy">Privacy</a>
-            <a href="/terms">Terms</a>
-            <a href="/cookies">Cookies</a>
-          </nav>
-          <a href="#top">
-            Back to top <ArrowUp />
+      </section>
+      <section id="fieldwork" className={styles.showcase}>
+        <Fieldwork />
+      </section>
+      <section className={styles.flow} id="how-it-works">
+        <div data-reveal>
+          <span className={styles.kicker}>How it works</span>
+          <h2>From setup to handoff.</h2>
+        </div>
+        <ol>
+          {steps.map(([Icon, title, body]) => (
+            <li key={title} data-reveal>
+              <div>
+                <Icon />
+              </div>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className={styles.audience} id="who-its-for">
+        <div data-reveal>
+          <span className={styles.kicker}>Who it’s for</span>
+          <h2>How do you manage websites?</h2>
+        </div>
+        <div className={styles.paths}>
+          {paths.map(({ icon: Icon, title, copy }, i) => (
+            <button
+              type="button"
+              data-reveal
+              key={title}
+              aria-pressed={mode === modes[i]}
+              onClick={() => choose(modes[i])}
+            >
+              <Icon />
+              <strong>{title}</strong>
+              <span>{copy}</span>
+              {mode === modes[i] && <Check />}
+            </button>
+          ))}
+        </div>
+        <div className={styles.choice}>
+          <SetupGuide mode={mode} />
+          <button type="button" onClick={onCreate}>
+            Get started <ArrowRight />
+          </button>
+        </div>
+      </section>
+      <section className={styles.developer} id="developers">
+        <div data-reveal>
+          <span className={styles.kicker}>For developers</span>
+          <h2>Keep your frontend.</h2>
+          <p>
+            Read published content with the browser SDK, embed a form or manage
+            collection records through the REST API. Your source code stays with
+            you.
+          </p>
+          <p>
+            Replace the example ID with your public website ID. Keep private
+            keys on your server.
+          </p>
+          <div className={styles.moreLinks}>
+            <a className={styles.more} href="/docs">
+              Read the docs <ArrowRight />
+            </a>
+            <a className={styles.more} href="/integrations">
+              See integrations <ArrowUpRight />
+            </a>
+          </div>
+        </div>
+        <div className={styles.codePanel} data-reveal>
+          <div className={styles.bar}>
+            <Terminal /> Browser SDK{" "}
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(snippet);
+                  setCopy("Copied");
+                } catch {
+                  setCopy("Select code manually");
+                }
+              }}
+            >
+              <Copy />
+              {copy}
+            </button>
+          </div>
+          <div className={styles.tabs}>
+            {["Content", "Products"].map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={catalog === !!i}
+                onClick={() => {
+                  setCatalog(!!i);
+                  setCopy("Copy");
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <pre>
+            <code>{snippet}</code>
+          </pre>
+        </div>
+      </section>
+      <section className={styles.trust} id="security">
+        <div data-reveal>
+          <span className={styles.kicker}>Security</span>
+          <h2>Each client sees their own work.</h2>
+          <p>
+            Give your client the keys to their website while keeping the rest of
+            your workspace private.
+          </p>
+          <a className={styles.more} href="/security">
+            Review access controls <ArrowRight />
           </a>
         </div>
-      </footer>
-    </div>
+        <div className={styles.protections} data-reveal>
+          <div>
+            <ShieldCheck />
+            <div>
+              <strong>Website roles</strong>
+              <p>Choose who can read drafts, edit content or manage orders.</p>
+            </div>
+          </div>
+          <div>
+            <Fingerprint />
+            <div>
+              <strong>Two-factor authentication</strong>
+              <p>Add a code from your authenticator app at sign-in.</p>
+            </div>
+          </div>
+          <div>
+            <KeyRound />
+            <div>
+              <strong>Scoped API keys</strong>
+              <p>
+                Limit each key to a site, environment and permitted operations.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className={styles.faq} id="faq">
+        <div data-reveal>
+          <span className={styles.kicker}>Frequently asked questions</span>
+          <h2>Before you connect.</h2>
+          <p>GoBase is in pilot. Public pricing is still pending.</p>
+          <div className={styles.moreLinks}>
+            <a className={styles.more} href="/pricing">
+              Pilot access <ArrowRight />
+            </a>
+            <a className={styles.more} href="/faq">
+              All FAQs <ArrowRight />
+            </a>
+          </div>
+        </div>
+        <Questions compact />
+      </section>
+      <section className={styles.roadmapTeaser}>
+        <div data-reveal>
+          <span className={styles.kicker}>On the roadmap</span>
+          <h2>What’s next for GoBase?</h2>
+          <p>Explore plans for payments, visual editing and GoBase AI.</p>
+          <a href="/roadmap">
+            View the roadmap <ArrowRight />
+          </a>
+        </div>
+      </section>
+      <section className={styles.entry} id="sign-in">
+        <div data-reveal>
+          <span className={styles.kicker}>START WITH YOUR WEBSITE</span>
+          <h2>Start with one website.</h2>
+          <p>
+            Create a workspace for your site, or sign in to continue where you
+            left off.
+          </p>
+          <button type="button" onClick={onCreate}>
+            Create your workspace <ArrowRight aria-hidden="true" />
+          </button>
+        </div>
+        {children}
+      </section>
+    </SiteShell>
   );
 }

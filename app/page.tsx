@@ -462,6 +462,12 @@ export default function Home() {
     revisit((n) => n + 1);
     navigate("Website", { site: id, module: k });
   }
+  useEffect(() => {
+    if (ready && !account && !challenge && api && location.hash === "#get-started") {
+      history.replaceState(history.state, "", location.pathname + location.search);
+      popup("Create account");
+    }
+  }, [ready, account, challenge]);
   function popup(title: string, id = "") {
     if (title === "Create workspace" && w) choose(modeNow);
     if (title === "Workspace type") choose(modeNow);
@@ -903,7 +909,6 @@ export default function Home() {
                 Resend confirmation
               </button>
             )}
-            <PublicLinks />
           </form>
         </Landing>
       ) : (

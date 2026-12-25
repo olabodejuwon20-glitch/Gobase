@@ -1,7 +1,8 @@
+import { supportEmail } from "../../site-info";
 import {Helpdesk} from "../../helpdesk";
 export const metadata = { title: "Support | GoBase" };
 export default function Support() {
-  const address = process.env.GOBASE_SUPPORT_EMAIL?.trim();
+  const address = supportEmail();
   return (
     <>
       <h1>How can we help?</h1>
@@ -43,7 +44,7 @@ export default function Support() {
         domain, approximate time and any request ID. Keep passwords, API keys,
         invitation codes, customer records and reset links out of your message.
       </p>
-      {address && /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(address) ? (
+      {address ? (
         <a href={"mailto:" + address}>{address}</a>
       ) : (
         <p>

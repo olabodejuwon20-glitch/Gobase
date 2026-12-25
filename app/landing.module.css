@@ -493,7 +493,7 @@
   background:
     radial-gradient(ellipse at 78% 55%, #7045d836, transparent 48%), #0a111b;
 }
-.page main section > div > h2 {
+.page > main > section > div > h2 {
   display: block;
   font:
     600 clamp(32px, 3.45vw, 50px)/1.13 Poppins,
@@ -505,7 +505,7 @@
 .developer p + p {
   margin-top: 16px;
 }
-.page section:not(.hero) > div > p,
+.page > main > section:not(.hero) > div > p,
 .flow p,
 .choice p,
 .paths span {
@@ -1063,5 +1063,210 @@
 @media (max-width: 565px) {
   .header nav.mobileOpen .products {
     grid-template-columns: 1fr;
+  }
+}
+
+.header nav a.startLink {
+  display: inline-flex;
+  justify-content: center;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  background: #007f6b;
+  border-radius: 32px;
+  padding: 10px 21px;
+  font-weight: 650;
+  color: white;
+  white-space: nowrap;
+}
+.header nav a.startLink:hover {
+  background: #006755;
+  text-decoration: none;
+}
+.page summary:focus-visible {
+  outline: 3px solid #ac90ff;
+  outline-offset: 3px;
+}
+.header .menuToggle:hover {
+  background: #ffffff14;
+}
+.dropdown {
+  max-height: 70dvh;
+  overflow: auto;
+}
+.page main > section:is(.trust, .faq) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 6vw;
+  align-items: start;
+}
+.page main > section.trust {
+  background: radial-gradient(ellipse at 0 40%, #332c5d77, transparent 62%);
+  align-items: center;
+}
+.moreLinks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+}
+.page a.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 650;
+  margin-top: 22px;
+  color: #8af1d7;
+  text-decoration: none;
+}
+.more svg {
+  width: 17px;
+}
+.fieldwork {
+  display: grid;
+  grid-template-columns: 1.06fr 1fr;
+  gap: 6vw;
+  align-items: center;
+}
+.fieldwork img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.52;
+  object-fit: cover;
+  border-radius: 18px;
+}
+.fieldwork h2 {
+  display: block;
+  font:
+    600 clamp(30px, 3.1vw, 46px)/1.15 Poppins,
+    sans-serif;
+  letter-spacing: -0.045em;
+  margin: 16px 0;
+}
+.fieldwork p,
+.questions p,
+.protections p {
+  color: #bccbdd;
+  font-size: 16px;
+  line-height: 1.65;
+  margin: 6px 0 0;
+}
+.protections > div {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 22px 0;
+  border-bottom: var(--edgeLine);
+}
+.protections > div:first-child {
+  padding-top: 0;
+}
+.protections svg {
+  width: 26px;
+  height: 26px;
+  color: #b9a3ff;
+}
+.protections strong {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+.questions details {
+  border-bottom: var(--edgeLine);
+}
+.questions details:first-child {
+  border-top: var(--edgeLine);
+}
+.questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+  padding: 22px 0;
+  font-size: clamp(16px, 1.4vw, 19px);
+  font-weight: 600;
+  cursor: pointer;
+}
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+.questions summary svg,
+.questions a {
+  color: #8af1d7;
+}
+.questions a {
+  text-underline-offset: 4px;
+}
+.questions details[open] svg {
+  transform: rotate(45deg);
+}
+.questions p {
+  margin: 0 28px 22px 0;
+}
+@media (max-width: 1050px) {
+  .header nav.mobileOpen .dropdown {
+    max-height: none;
+  }
+  .header nav.mobileOpen a.startLink {
+    margin-top: 28px;
+  }
+}
+@media (max-width: 900px) {
+  .page main > section:is(.trust, .faq),
+  .fieldwork {
+    grid-template-columns: 100%;
+    gap: 36px;
+  }
+  .fieldwork img {
+    aspect-ratio: 1.8;
+  }
+}
+.channels {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 84px);
+  padding: 24px var(--gutter);
+  border-top: var(--edgeLine);
+  background: #0d1928;
+}
+.channels a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #dce3ec;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+}
+.channels svg {
+  color: #bdacff;
+}
+.channels a:last-child,
+.channels a:last-child svg {
+  color: #8af1d7;
+}
+.channels a:last-child svg:last-child {
+  width: 16px;
+}
+.page main > section.showcase {
+  background: linear-gradient(120deg, #102638, #0a111b 75%);
+}
+@media (max-width: 780px) {
+  .channels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 8px;
+  }
+  .channels a {
+    gap: 7px;
+    font-size: 13px;
+    min-height: 32px;
+  }
+  .channels svg {
+    width: 17px;
+  }
+  .channels a:last-child svg:last-child {
+    display: none;
   }
 }
