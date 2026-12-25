@@ -44,4 +44,5 @@ jobs:
           curl -fsS --retry-connrefused --retry 10 --retry-delay 1 "$GOBASE_TEST_URL/" >/dev/null
           node --test tests/headers.mjs
           python tests/auth_ui.py
+          python tests/landing_ui.py
           python tests/console_ui.py
