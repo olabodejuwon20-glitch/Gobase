@@ -30,4 +30,4 @@ async function handleGet(
   return Response.json(data, { headers });
 }
 
-export const GET = audited("catalog", handleGet);
+export const GET = audited("catalog", handleGet, headers);

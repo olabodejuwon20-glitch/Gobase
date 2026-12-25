@@ -1,5 +1,9 @@
 import { audited } from "../../audit";
 import { createClient } from "@supabase/supabase-js";
+const headers = {
+  "Cache-Control": "no-store",
+  "Access-Control-Allow-Origin": "*",
+};
 async function handleGet(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -13,11 +17,8 @@ async function handleGet(
   const { data, error } = await api.rpc("site_content", { shop: id });
   return Response.json(data || { error: "Public content unavailable" }, {
     status: error ? 400 : data ? 200 : 404,
-    headers: {
-      "Cache-Control": "no-store",
-      "Access-Control-Allow-Origin": "*",
-    },
+    headers,
   });
 }
 
-export const GET = audited("content", handleGet);
+export const GET = audited("content", handleGet, headers);

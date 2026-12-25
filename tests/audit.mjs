@@ -51,3 +51,34 @@ test("API audit references are unique and exclude private input and errors", asy
       );
   }
 });
+
+test("only public handlers expose a failure reference across origins", async (t) => {
+  const logs = [];
+  t.mock.method(console, "error", (line) => logs.push(JSON.parse(line)));
+  for (const publicRoute of [true, false]) {
+    const handler = audited(
+      publicRoute ? "forms" : "images",
+      async () => {
+        throw Error("private-details");
+      },
+      publicRoute ? { "Access-Control-Allow-Origin": "*" } : undefined,
+    );
+    const response = await handler(new Request("https://example.test/"));
+    assert.equal(response.status, 500);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.equal(
+      response.headers.get("Access-Control-Allow-Origin"),
+      publicRoute ? "*" : null,
+    );
+    assert.equal(
+      response.headers.get("Access-Control-Expose-Headers"),
+      publicRoute ? "X-Request-ID" : null,
+    );
+    const entry = logs.pop();
+    assert.equal(entry.outcome, "failed");
+    assert.deepEqual(await response.json(), {
+      error: "Request failed.",
+      requestId: entry.requestId,
+    });
+  }
+});

@@ -14,7 +14,8 @@
 
 ## Work we can do before buying a domain
 
-- [ ] Engineering · REL-06 — Test owner, client admin, editor, viewer and revoked access across sites and environments. Check private media, keys and submissions. Review audit outcomes and request IDs. Record gaps and resolve or explicitly defer each one.
+- [x] Engineering · REL-06 local — Verify the [role matrix and API audit references](#additional-local-tenant-isolation-evidence) against the current policies and local production build.
+- [ ] Engineering · REL-06 hosted — Confirm staging migration parity, repeat the role matrix on disposable sites, verify private downloads after revocation and check hosted request IDs against server logs. Confirm audit requirements for direct Supabase operations.
 - [ ] Operations · REL-01/02 — Schedule monitoring, assign an operator and verify a staged outage reaches them. Verify repeat alerts and recovery. An alternate alert channel can work before email setup.
 - [ ] Owner and operations · REL-03/04 — Agree on retention, acceptable data loss and recovery time, support coverage and escalation. Approve handling of production data before restoring an actual backup and Storage objects to an isolated target. Record recovery times and verify tenant isolation.
 
@@ -39,7 +40,7 @@
 - Dashboard and admin responses block framing and omit referrers. The SDK retained cross-origin access and public forms remained embeddable. The worker returned 401 without credentials.
 - Browser upload checks now compare declared types with JPEG, PNG and WebP signatures across media, product photos and imports. Storage still enforces size and MIME restrictions. Server-side image decoding is implemented locally. See Image upload rollout below.
 - The production dependency audit reported zero known issues at review time. Local monitoring tests passed. A synthetic PostgreSQL 16 restore passed with submission, media and policy checks.
-- Pending work includes MFA enrollment and recovery, email ownership verification for public signup, audit request identifiers and failure reporting, scheduled alerts, retention decisions, production recovery rehearsal and independent review. Keep release approval pending.
+- Pending work includes MFA recovery, email ownership verification for public signup, hosted audit verification, scheduled alerts, retention decisions, production recovery rehearsal and independent review. Keep release approval pending.
 
 ## Authenticator rollout
 
@@ -77,7 +78,17 @@ Website owners can preview a batch of up to 500 enquiries by website, environmen
 
 ## Additional local tenant isolation evidence
 
-The access suite passes with the final loaded policies for Viewer, Content editor and Client admin. Each role can see its assigned site and cannot select another site's private records, modify its entries, delete its data or insert files into its private media path. API key rows remain hidden. Removing membership immediately removes database access to sites, items, products and orders. These are local PGlite policy checks with synthetic identities and storage tables. They do not verify hosted Storage delivery, existing signed URLs, deployed HTTP routes or production migration parity. REL-06 remains open for those checks.
+On 2026-12-25, local changes based on `518435f` passed `npm test`. The final PGlite checks use synthetic sessions and real invitation redemption. They compare an assigned site, another site in the same workspace and a site owned by a different account. Roles apply across Development, Staging and Production. An entry API key reads published entries only within its site and environment.
+
+| Role on the site | Read entries and private media | Edit entries and process private images | Manage forms, read submissions and process catalog images | Read API key rows |
+| --- | --- | --- | --- | --- |
+| Owner | Yes | Yes | Yes | Yes |
+| Client admin | Yes | Yes | Yes | No |
+| Content editor | Yes | Yes | No | No |
+| Viewer | Yes | No | No | No |
+| Revoked member or expired member session | No | No | No | No |
+
+The workspace activity log attributes acceptance to the invitee and revocation to the owner. Members cannot read the owner log. The local production build returned distinct server-generated request IDs on successful, denied and rejected calls, including form and order preflights. Unit tests also cover throttling and exceptions. Hosted Storage delivery, legacy signed URL expiry, deployed API logs and migration parity still need verification.
 
 ## Hosted verification before staging push
 

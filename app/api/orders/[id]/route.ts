@@ -8,9 +8,13 @@ const headers = {
   "Access-Control-Allow-Headers": "Content-Type",
   "Cache-Control": "no-store",
 };
-export function OPTIONS() {
-  return new Response(null, { status: 204, headers });
-}
+export const OPTIONS = audited(
+  "orders",
+  async (_req: Request) => {
+    return new Response(null, { status: 204, headers });
+  },
+  headers,
+);
 async function handlePost(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -62,4 +66,4 @@ async function handlePost(
   return Response.json({ receipt: result.data }, { headers, status: 201 });
 }
 
-export const POST = audited("orders", handlePost);
+export const POST = audited("orders", handlePost, headers);

@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 export function audited<Args extends [Request, ...unknown[]]>(
   route: string,
   handler: (...args: Args) => Promise<Response>,
+  errorHeaders?: Record<string, string>,
 ) {
   return async (...args: Args) => {
     const requestId = randomUUID();
@@ -14,7 +15,10 @@ export function audited<Args extends [Request, ...unknown[]]>(
     } catch {
       response = Response.json(
         { error: "Request failed.", requestId },
-        { status: 500, headers: { "Cache-Control": "no-store" } },
+        {
+          status: 500,
+          headers: { ...errorHeaders, "Cache-Control": "no-store" },
+        },
       );
     }
 

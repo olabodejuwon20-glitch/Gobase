@@ -4,7 +4,7 @@
 
 - A published form accepts submissions without a login. A form URL or ID can be embedded on a separate frontend such as Fieldwork. CORS is open for this public endpoint and browser clients omit credentials. An Origin header is not an authorization signal.
 - Each published form accepts up to 15 valid submissions in the preceding minute. Invalid field names, missing required answers, invalid values and oversized payloads are rejected. The REST endpoint returns 429 and Retry-After when the limit is reached. Submissions are available only to the workspace owner and the assigned client admin. Unpublish the form to close its public endpoint. Hiding a dashboard module does not unpublish a form.
-- Private media uses the private `gobase` bucket. Site permissions govern upload, listing, signing, and deletion. Supported image uploads are PNG, JPEG and WebP, each capped at 5 MiB. The dashboard issues signed preview URLs for 120 seconds. Treat a signed URL as temporary access for anyone holding it. Previously cached responses may remain visible until their cache expires. Store catalog photos use a separate public bucket.
+- Private media uses the private `gobase` bucket. Site permissions govern uploads, listing, downloads and deletion. Supported image uploads are PNG, JPEG and WebP, each capped at 5 MiB. The dashboard downloads previews using the current session and releases the local blob URL on close or navigation. Verify that fresh downloads fail after revocation. Previously downloaded copies and any unexpired legacy signed URLs need separate consideration. Store catalog photos use a separate public bucket.
 
 ## Restore and rollback
 

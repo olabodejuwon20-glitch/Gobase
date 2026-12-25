@@ -1,3 +1,4 @@
+import { checkPermissions } from "./permissions.mjs";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -69,7 +70,7 @@ console.log(
 await db.exec(
   "reset role; create schema storage;create table storage.buckets(id text,name text, public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(bucket_id text,name text); alter table storage.objects enable row level security;update access set expires=now()+interval '1 hour'",
 );
-for (const file of ["003_modules", "004_summary"])
+for (const file of ["002_restrict_event_trigger_rpc", "003_modules", "004_summary"])
   await db.exec(readFileSync("supabase/migrations/" + file + ".sql", "utf8"));
 await login(0);
 const make = (kind, body = "{}", env = "Production", published = true) =>
@@ -573,7 +574,7 @@ await login(1);
 assert.equal((await rows("delete from account_deletion_requests returning account")).length,1);
 console.log("Private deletion requests, cancellation and scoped enquiry cleanup passed");
 
-// Recheck tenant boundaries with every current migration loaded.
+// Check the pre-console policies before adding live sessions.
 await login(0);
 await db.exec("set test.aal='aal2'");
 await db.exec(`insert into items(site,env,kind,title,data) values
@@ -789,4 +790,5 @@ assert.deepEqual(await rows("select id from sites"),[]);
 assert.deepEqual(await rows("select name from storage.objects where bucket_id='image-inbox'"),[]);
 await assert.rejects(rows(snapshot));
 console.log("Founder isolation, MFA, redaction and session revocation passed");
+await checkPermissions(db);
 await db.close();
