@@ -18,7 +18,7 @@ Test a separate monitor pointed at a deliberately absent GoBase path. Confirm bo
 
 ## Recurring encrypted backups
 
-Use a private S3 or R2 bucket dedicated to GoBase recovery. Restrict its credential to listing and reading/writing the backup prefix. No delete permission is needed by this workflow. Select the region and retention with the owner. Consider a 30-day starting retention and configure it at the bucket after approval.
+Use a private AWS S3 bucket dedicated to GoBase recovery. The workflow uses GitHub Actions OIDC to assume a role limited to listing and reading/writing the backup prefix. No permanent AWS access key or delete permission is needed. Select the region and retention with the owner. Consider a 30-day starting retention and configure it at the bucket after approval.
 
 Create the GitHub environment production-backups, restrict it to main and set these environment secrets.
 
@@ -26,10 +26,8 @@ Create the GitHub environment production-backups, restrict it to main and set th
 | --- | --- |
 | BACKUP_DATABASE_URL | Supabase direct or session-pooler PostgreSQL connection with read access to public, gobase_private, auth, storage and supabase_migrations. No schema changes or writes are performed. Avoid transaction pooling. |
 | BACKUP_SUPABASE_SERVICE_KEY | Separate Supabase server key capable of enumerating buckets and downloading private objects. Never expose it to browsers or logs. |
-| BACKUP_ACCESS_KEY_ID | Dedicated S3-compatible credential |
-| BACKUP_SECRET_ACCESS_KEY | Matching S3-compatible secret |
 
-Set environment variables BACKUP_BUCKET, BACKUP_REGION (AWS region or auto for R2), BACKUP_S3_ENDPOINT (R2 HTTPS endpoint, leave empty for AWS) and BACKUP_PUBLIC_KEY (armored OpenPGP public recipient). The connection URL must contain no query parameters. The worker requires verified TLS using the standard certificate trust store. PostgreSQL 17 pg_dump requires a server version of 17 or earlier.
+Set environment variables BACKUP_ROLE_ARN, BACKUP_BUCKET, BACKUP_REGION, BACKUP_S3_ENDPOINT (leave empty for AWS) and BACKUP_PUBLIC_KEY (armored OpenPGP public recipient). The connection URL must contain no query parameters. The worker requires verified TLS using the standard certificate trust store. PostgreSQL 17 pg_dump requires a server version of 17 or earlier.
 
 Keep the corresponding decryption key in a separate protected recovery vault. GitHub receives only the public encryption recipient. Do not create a new recipient unless its private key is backed up and verified independently.
 
@@ -40,3 +38,14 @@ Each run streams pg_dump into OpenPGP encryption, downloads all Supabase Storage
 The database transaction and Storage downloads do not share a single snapshot. A file modified during export can fail a run. High-write installations need a coordinated recovery-point strategy. The worker currently buffers each Storage object in memory. Review file limits before expanding beyond current GoBase image uploads.
 
 A successful upload is not a restore rehearsal. Before declaring the recurring backup ready, decrypt the first pair on an isolated target, restore database and files using the provider's supported restore process, compare counts and checksums, and repeat tenant access checks. Managed Auth restoration requires a compatible Supabase target. The existing offline application drill is a separate procedure.
+
+
+## AWS setup using the supplied template
+
+Sign into AWS using an IAM or IAM Identity Center account allowed to manage CloudFormation, S3 and IAM roles/providers. No root access keys are needed. Open CloudFormation in eu-central-1, choose Create stack with new resources, and upload infrastructure/gobase-backups.json. Use a stack name such as gobase-backups.
+
+If the account already has a GitHub OIDC provider, supply its ARN in ExistingGitHubProviderArn. Otherwise leave it blank. The template creates the private versioned bucket, blocks public access, requires HTTPS and enables AWS storage encryption in addition to GoBase's OpenPGP encryption. Review the IAM changes before creating the stack. AWS charges apply for storage and requests.
+
+Copy the three stack outputs into the GitHub production-backups environment variables BACKUP_BUCKET, BACKUP_ROLE_ARN and BACKUP_REGION. Restrict that environment to main. A role trusting an environment relies on GitHub's deployment branch rules. Set BACKUP_PUBLIC_KEY to the existing encryption recipient after the private recovery key is protected outside this workspace.
+
+The template retains the bucket and OIDC provider on stack deletion. It grants no backup deletion permission and configures no automatic expiry. Agree retention before adding an S3 lifecycle rule. A separate AWS administrator can still change these settings, so this is not immutable storage. The template has been checked locally. AWS deployment and the first real backup still require account access.

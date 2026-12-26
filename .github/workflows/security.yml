@@ -30,7 +30,7 @@ jobs:
       - run: npm audit --audit-level=high
       - run: python3 tests/backup.py
       - run: npm test
-      - run: node --test tests/{audit,availability,cleanup,content-import,images,monitoring,security}.mjs
+      - run: node --test tests/{audit,aws-backup,availability,cleanup,content-import,images,monitoring,security}.mjs
       - run: bash scripts/verify-local-restore.sh
       - run: npm run build
       - name: Use the runner’s Chrome for fixture tests

@@ -13,11 +13,22 @@ jobs:
     if: github.repository == 'olabodejuwon20-glitch/Gobase' && github.ref == 'refs/heads/main' && vars.GOBASE_BACKUPS_ENABLED == 'true'
     runs-on: ubuntu-24.04
     environment: production-backups
+    permissions:
+      contents: read
+      id-token: write
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Authenticate to the private backup bucket
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.BACKUP_ROLE_ARN }}
+          aws-region: ${{ vars.BACKUP_REGION }}
+          role-session-name: GoBaseEncryptedBackup
+          role-duration-seconds: 3600
+          unset-current-credentials: true
       - name: Export, encrypt, upload and verify
         env:
           BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
@@ -28,8 +39,6 @@ jobs:
           BACKUP_PREFIX: gobase/v1
           BACKUP_S3_ENDPOINT: ${{ vars.BACKUP_S3_ENDPOINT }}
           AWS_DEFAULT_REGION: ${{ vars.BACKUP_REGION }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SECRET_ACCESS_KEY }}
         run: |
           command -v aws
           command -v gpg
