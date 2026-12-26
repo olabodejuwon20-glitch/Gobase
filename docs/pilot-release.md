@@ -42,3 +42,11 @@ Search server logs for the X-Request-ID returned by a GoBase API response. Event
 The GitHub Actions availability workflow checks the homepage, console, support and Fieldwork every 15 minutes, subject to GitHub scheduling delays. The three GoBase routes must pass the frame, referrer and MIME checks. Two failures 30 seconds apart fail the job. Set GOBASE_MONITOR_ENABLED to false to pause checks. GitHub notification preferences determine who receives failed-run notices.
 
 Email is opt-in. Configure the repository secrets GOBASE_ALERT_FROM, GOBASE_ALERT_TO and RESEND_API_KEY and set the variable GOBASE_SEND_ALERTS to true after validating the operator address. Without that configuration the probe runs in dry-run mode and still fails the job on persistent errors. Confirm receipt and recovery during a controlled drill. Multiple failing targets or successive runs can produce multiple notices.
+
+## Domain-free incident drill and temporary file cleanup
+
+Use Run workflow on GoBase availability and select drill. Two expected 404s trigger a real failed-run notification from GitHub. Check the on-call inbox against the exact revision. Run again without drill to check recovery. Keep GitHub Actions email notifications enabled. This channel operates independently of Resend.
+
+The image-cleanup workflow runs hourly at minute 23 UTC and can also run manually. The worker verifies GitHub Actions OIDC issuer, audience, repository ID, workflow and main branch. Its service-only query selects up to 100 objects in image-inbox older than 24 hours since creation or update. It deletes only matching temporary paths via Storage. Investigate repeated full batches or failures. Disable the workflow to pause deletion. Deploy with gateway JWT verification disabled only because the function verifies GitHub identity itself.
+
+See the [offline recovery procedure](../scripts/recovery/README.md).

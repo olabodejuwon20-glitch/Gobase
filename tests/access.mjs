@@ -68,7 +68,7 @@ console.log(
   "Unconfirmed email, expired invitation and anonymous access checks passed",
 );
 await db.exec(
-  "reset role; create schema storage;create table storage.buckets(id text,name text, public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(bucket_id text,name text); alter table storage.objects enable row level security;update access set expires=now()+interval '1 hour'",
+  "reset role; create schema storage;create table storage.buckets(id text,name text, public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(bucket_id text,name text,created_at timestamptz,updated_at timestamptz); alter table storage.objects enable row level security;update access set expires=now()+interval '1 hour'",
 );
 for (const file of ["002_restrict_event_trigger_rpc", "003_modules", "004_summary"])
   await db.exec(readFileSync("supabase/migrations/" + file + ".sql", "utf8"));
@@ -790,5 +790,22 @@ assert.deepEqual(await rows("select id from sites"),[]);
 assert.deepEqual(await rows("select name from storage.objects where bucket_id='image-inbox'"),[]);
 await assert.rejects(rows(snapshot));
 console.log("Founder isolation, MFA, redaction and session revocation passed");
+await db.exec("reset role");
+await db.exec(readFileSync("supabase/migrations/20261226013000_expired_uploads.sql", "utf8"));
+{
+  const name = [ids[0],site,'catalog','Production',ids[2]].join('/');
+  await db.exec(`insert into storage.objects values
+    ('image-inbox','${name}',now()-interval '25 hours',now()-interval '25 hours'),
+    ('image-inbox','${name.replace(ids[2],ids[0])}',now()-interval '25 hours',now()),
+    ('gobase','${name}',now()-interval '25 hours',now()-interval '25 hours'),
+    ('catalog','${name}',now()-interval '25 hours',now()-interval '25 hours')`);
+  const q="select name from public.expired_image_uploads()";
+  assert.deepEqual(await rows(q),[{name}]);
+  for (const role of ['anon','authenticated']) {
+    await db.exec('set role '+role);
+    await assert.rejects(rows(q),{code:'42501'});
+  }
+  await db.exec('reset role');
+}
 await checkPermissions(db);
 await db.close();

@@ -61,7 +61,7 @@ Local Supabase passed enrollment, invalid and valid codes on both routes, email 
 - Local checks passed for private media and catalog uploads, direct-write restrictions, role revocation, MFA, metadata removal and synthetic database restore. Run `node --test tests/images.mjs` and `npm test` after changes.
 - Configure a separate image signing key and matching image writer in each deployment environment. See [the image runbook](v1-security.md#image-processing). Coordinate the validated images migration with the updated app during a short upload pause. Older clients must refresh because direct writes to the final buckets are blocked. Roll back to a compatible uploader if needed.
 - Verify manual and imported images on staging. New still images are limited to 5 MiB before and after processing and 32 megapixels. Existing images are untouched. Catalog images remain public by URL. Private media requires authorized access.
-- The private inbox holds originals until processing. The server removes the source after downloading it and the client retries cleanup. Interrupted transfers can leave private objects. Agree on a retention interval and schedule cleanup via the Storage API before public rollout.
+- Hourly cleanup removes temporary originals older than 24 hours via the Storage API. Check workflow receipts and investigate persistent backlogs.
 
 ## Account privacy and retention
 

@@ -1,0 +1,11 @@
+create schema auth;
+create table auth.mfa_factors(user_id uuid, status text,id uuid);
+create table auth.sessions(id uuid,user_id uuid,aal text,factor_id uuid,not_after timestamptz,oauth_client_id uuid);
+create function auth.jwt() returns jsonb language sql stable as $$ select '{"aal":"aal1"}'::jsonb $$;
+create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz,banned_until timestamptz,created_at timestamptz default now());
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid',true),'')::uuid $$;
+grant usage on schema auth to authenticated;
+create schema storage;
+create table storage.buckets(id text primary key,name text,public boolean,file_size_limit integer,allowed_mime_types text[]);
+create table storage.objects(bucket_id text,name text,created_at timestamptz,updated_at timestamptz);
+alter table storage.objects enable row level security;

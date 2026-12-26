@@ -1,0 +1,36 @@
+name: GoBase temporary image cleanup
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/image-cleanup.yml'
+      - 'supabase/functions/image-cleanup/**'
+permissions:
+  id-token: write
+concurrency:
+  group: gobase-image-cleanup
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    if: github.repository == 'olabodejuwon20-glitch/Gobase' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Remove expired originals using short-lived GitHub identity
+        run: |
+          node --input-type=module <<'JS'
+          const url='https://ofhpgmtsndipbqcifekl.supabase.co/functions/v1/image-cleanup';
+          const oidc=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          oidc.searchParams.set('audience',url);
+          const token=await fetch(oidc,{redirect:'error',headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}});
+          if(!token.ok)throw Error('Job identity unavailable');
+          const {value}=await token.json();
+          const result=await fetch(url,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+value}});
+          if(!result.ok)throw Error('Cleanup failed with HTTP '+result.status);
+          const {removed}=await result.json();
+          if(!Number.isInteger(removed))throw Error('Missing cleanup receipt');
+          console.log('Expired temporary images removed:',removed);
+          JS

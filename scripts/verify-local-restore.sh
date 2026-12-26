@@ -27,7 +27,7 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 grant usage on schema auth to authenticated;
 create schema storage;
 create table storage.buckets(id text primary key,name text,public boolean,file_size_limit integer,allowed_mime_types text[]);
-create table storage.objects(bucket_id text,name text);
+create table storage.objects(bucket_id text,name text,created_at timestamptz,updated_at timestamptz);
 alter table storage.objects enable row level security;
 SQL
 for migration in "$repo"/supabase/migrations/*.sql; do psql_source < "$migration"; done

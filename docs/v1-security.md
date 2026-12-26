@@ -28,7 +28,7 @@ For the staging drill, build against the synthetic restore project and start the
 
 ## Outstanding launch checks
 
-- Confirm interrupted inbox cleanup and retention. After a browser closes before processing, temporary originals can remain private. Use Storage APIs for object deletion.
+- Hourly cleanup removes temporary originals older than 24 hours via the Storage API. Check workflow receipts and investigate persistent backlogs.
 - Verify a real database backup and independent object backup on an approved isolated target. The daily in-database configuration copy covers only workspace and website configuration.
 - Complete sender verification, mailbox ownership checks, re-verification for automatically confirmed accounts and provider password screening. A successful password reset must leave enrolled MFA protections intact.
 - Check operator alert receipt and recovery, production role coverage and signed URL expiry. See [pilot operations](pilot-release.md).
