@@ -1,0 +1,37 @@
+name: GoBase encrypted production backup
+on:
+  schedule:
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gobase-production-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: github.repository == 'olabodejuwon20-glitch/Gobase' && github.ref == 'refs/heads/main' && vars.GOBASE_BACKUPS_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    environment: production-backups
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Export, encrypt, upload and verify
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_SUPABASE_SERVICE_KEY: ${{ secrets.BACKUP_SUPABASE_SERVICE_KEY }}
+          BACKUP_SUPABASE_URL: https://ofhpgmtsndipbqcifekl.supabase.co
+          BACKUP_PUBLIC_KEY: ${{ vars.BACKUP_PUBLIC_KEY }}
+          BACKUP_BUCKET: ${{ vars.BACKUP_BUCKET }}
+          BACKUP_PREFIX: gobase/v1
+          BACKUP_S3_ENDPOINT: ${{ vars.BACKUP_S3_ENDPOINT }}
+          AWS_DEFAULT_REGION: ${{ vars.BACKUP_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SECRET_ACCESS_KEY }}
+        run: |
+          command -v aws
+          command -v gpg
+          docker pull postgres:17-alpine
+          python3 scripts/recovery/daily.py

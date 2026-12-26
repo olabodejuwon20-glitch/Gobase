@@ -1,3 +1,4 @@
+import { captureMessage } from "@sentry/nextjs";
 import { randomUUID } from "node:crypto";
 
 // Route labels are constants. Never include request URLs, bodies or credentials.
@@ -46,8 +47,13 @@ export function audited<Args extends [Request, ...unknown[]]>(
       outcome,
       durationMs: Math.round(performance.now() - start),
     });
-    if (status >= 500) console.error(entry);
-    else if (status >= 400) console.warn(entry);
+    if (status >= 500) {
+      captureMessage("GoBase API failure", {
+        level: "error",
+        tags: { route, request_id: requestId, status: String(status) },
+      });
+      console.error(entry);
+    } else if (status >= 400) console.warn(entry);
     else console.info(entry);
     return response;
   };

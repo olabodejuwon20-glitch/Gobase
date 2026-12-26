@@ -1,6 +1,7 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { PHASE_PRODUCTION_BUILD } from "next/constants.js";
 
-export default function config(phase) {
+function config(phase) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (phase === PHASE_PRODUCTION_BUILD && (process.env.VERCEL || url || key)) {
@@ -57,3 +58,15 @@ export default function config(phase) {
     },
   };
 }
+
+export default withSentryConfig(config, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: true,
+  sourcemaps: {
+    disable: !process.env.SENTRY_AUTH_TOKEN,
+    deleteSourcemapsAfterUpload: true,
+  },
+  telemetry: false,
+});
