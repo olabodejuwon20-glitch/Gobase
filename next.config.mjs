@@ -65,8 +65,9 @@ export default withSentryConfig(config, {
   authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: true,
   sourcemaps: {
-    disable: !process.env.SENTRY_AUTH_TOKEN,
-    deleteSourcemapsAfterUpload: true,
+    upload: false,
+    delete: false,
   },
+  release: { create: false, finalize: false },
   telemetry: false,
 });

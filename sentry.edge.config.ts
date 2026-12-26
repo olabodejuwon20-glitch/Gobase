@@ -16,6 +16,7 @@ Sentry.init({
     mcp: { inputs: false, outputs: false },
     databaseQueryData: false,
   },
+  _experiments: { agentSetupComplete: true },
   beforeBreadcrumb: () => null,
   beforeSend: privateEvent,
 });

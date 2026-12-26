@@ -38,3 +38,24 @@ test("Sentry preserves diagnostic locations while discarding private values", ()
   assert.equal(event.exception.values[0].stacktrace.frames[0].lineno, 42);
   assert.equal(event.tags.request_id, "uuid");
 });
+
+test("Sentry source map identifiers survive private-data filtering", () => {
+  const debug_id = "12345678-1234-1234-1234-123456789012";
+  const event = privateEvent({
+    debug_meta: {
+      images: [
+        {
+          type: "sourcemap",
+          debug_id,
+          code_file: "https://example.test/app.js?key=private",
+          secret: "private",
+        },
+        { type: "macho", debug_id, code_file: "private" },
+      ],
+    },
+  });
+  assert.deepEqual(event.debug_meta.images, [
+    { type: "sourcemap", debug_id, code_file: "https://example.test/app.js" },
+  ]);
+  assert.doesNotMatch(JSON.stringify(event), /private/);
+});

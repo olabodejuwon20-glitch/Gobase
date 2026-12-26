@@ -1,14 +1,14 @@
 # GoBase operations setup
 
-Sentry, Better Stack and an independent storage account need provider access before activation. Existing GitHub availability checks continue to run. No provider account, billing subscription or paid plan has been created by this change.
+GoBase uses the nexolabs/gobase Sentry project. Better Stack and an independent storage account still need access before activation. Existing GitHub availability checks continue to run. No paid plan has been selected.
 
 ## Sentry
 
-Create a GoBase Next.js project in your Sentry organization. Add the project DSN as NEXT_PUBLIC_SENTRY_DSN and SENTRY_DSN in Vercel production. The DSN is a public ingestion address. For readable production stack traces, add SENTRY_ORG, SENTRY_PROJECT and a build token as SENTRY_AUTH_TOKEN. Use a token limited to the organization's source-map upload workflow. Keep the token in Vercel secrets.
+Production uses the GoBase Next.js project in Nexolabs. The project DSN is configured as NEXT_PUBLIC_SENTRY_DSN and SENTRY_DSN in Vercel production. SENTRY_ORG and SENTRY_PROJECT identify the upload target. A dedicated org:ci build token is stored as the sensitive SENTRY_AUTH_TOKEN variable. No personal CLI login token is used by Vercel.
 
 The integration captures browser, server and edge exceptions, plus API 5xx responses correlated with GoBase request IDs. A whitelist removes error messages, request payloads, user details, breadcrumbs and extra context before transmission. Replay and performance tracing are disabled. AI inputs and outputs are excluded. This reduces diagnostic detail intentionally. Review error scrubbing with the project owner before expanding collection.
 
-Rebuild after setting DSNs. Send a synthetic test event from an authenticated operator environment and confirm its event ID in Sentry. This is required before calling monitoring active. No public error-trigger route is provided. Source maps upload only when the build token is present.
+Rebuild after changing DSNs. Verification on 26 December 2026 captured a synthetic error from a running production build and restored its TypeScript source lines with no processing errors. See https://nexolabs.sentry.io/issues/170898408/. The temporary local trigger was removed before deployment. No public error-trigger route is provided. Source maps upload only when the build token is present. The pinned Sentry CLI runs after next build, using the dedicated build token and the GoBase project target, and waits for server and browser maps to be processed. Failed uploads fail the build. Browser source maps are removed before deployment, including on builds without a token. Server maps remain private build artifacts. Runtime events retain only the source-map identifiers needed for symbolication, with user and request data excluded.
 
 ## Independent uptime
 

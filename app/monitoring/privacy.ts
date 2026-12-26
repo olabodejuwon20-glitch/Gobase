@@ -6,6 +6,14 @@ export function privateEvent(event: any) {
         typeof f.filename === "string"
           ? f.filename.split(/[?#]/)[0]
           : undefined,
+      abs_path:
+        typeof f.abs_path === "string"
+          ? f.abs_path.split(/[?#]/)[0]
+          : undefined,
+      debug_id:
+        typeof f.debug_id === "string" && /^[a-f0-9-]{36}$/i.test(f.debug_id)
+          ? f.debug_id
+          : undefined,
       function: typeof f.function === "string" ? f.function : undefined,
       lineno: f.lineno,
       colno: f.colno,
@@ -40,6 +48,23 @@ export function privateEvent(event: any) {
               ? { type: e.mechanism.type, handled: e.mechanism.handled }
               : undefined,
           })),
+        }
+      : undefined,
+    debug_meta: event.debug_meta
+      ? {
+          images: event.debug_meta.images
+            ?.filter(
+              (image: any) =>
+                image.type === "sourcemap" &&
+                typeof image.code_file === "string" &&
+                typeof image.debug_id === "string" &&
+                /^[a-f0-9-]{36}$/i.test(image.debug_id),
+            )
+            .map((image: any) => ({
+              type: "sourcemap",
+              code_file: image.code_file.split(/[?#]/)[0],
+              debug_id: image.debug_id,
+            })),
         }
       : undefined,
     tags,
